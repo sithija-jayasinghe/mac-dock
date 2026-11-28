@@ -4,10 +4,18 @@ import express from 'express';
 import { requireAuth, tokenLink, tokenLogin } from './auth.js';
 import { launchApp } from './lib/launcher.js';
 import { appsRouter } from './routes/apps.js';
+import { scheduleRouter } from './routes/schedule.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-export function createApp({ token, apps = [], launch = launchApp, appIcon = async () => null }) {
+export function createApp({
+  token,
+  apps = [],
+  launch = launchApp,
+  appIcon = async () => null,
+  readNote = async (date) => ({ date, found: false, title: null, sections: [], timeline: [], counts: { total: 0, done: 0 } }),
+  now,
+}) {
   if (!token) throw new Error('createApp needs an access token');
 
   const app = express();
@@ -24,6 +32,7 @@ export function createApp({ token, apps = [], launch = launchApp, appIcon = asyn
   api.use(requireAuth(token));
   api.get('/session', (req, res) => res.json({ ok: true }));
   api.use('/apps', appsRouter({ apps, launch, appIcon }));
+  api.use('/schedule', scheduleRouter({ readNote, now }));
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
 

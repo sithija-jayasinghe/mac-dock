@@ -148,3 +148,87 @@ h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
 }
 
 .app-icon:has(img) { background: none; }
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.panel-meta { font-size: 13px; color: var(--muted); }
+
+.schedule {
+  padding: 4px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.schedule-heading {
+  margin: 14px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.schedule-empty { margin: 14px 0; color: var(--muted); }
+
+.task-list { list-style: none; margin: 0 0 10px; padding: 0; }
+
+.task {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+  cursor: pointer;
+}
+
+.task:first-child { border-top: 0; }
+
+.task-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.task-done .task-mark {
+  border-color: var(--ok);
+  background: var(--ok)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+}
+
+.task-event .task-mark { border-radius: 6px; border-color: var(--accent); }
+
+.task-body {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.task-expanded .task-body { -webkit-line-clamp: unset; }
+.task-done .task-text { color: var(--muted); text-decoration: line-through; }
+
+.task-time {
+  margin-right: 8px;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.show-more {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+}

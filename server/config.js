@@ -18,4 +18,5 @@ export const config = {
   appsFile: path.resolve(process.env.APPS_FILE || 'apps.json'),
   iconCacheDir: path.resolve('.cache', 'icons'),
   vaultPath: expandHome(process.env.VAULT_PATH || '~/Documents/Brain'),
+  dailyFolder: process.env.DAILY_FOLDER || '01 Daily',
 };

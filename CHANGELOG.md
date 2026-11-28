@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+### Added
+- Today's schedule, read-only, from the Obsidian daily note at
+  `<VAULT_PATH>/<DAILY_FOLDER>/YYYY-MM-DD.md` (the Mac's local date).
+  Tasks are grouped by heading, and lines starting with a time
+  (`09:30`, `9:30am`, `14:00-15:30`) form a sorted timeline.
+- `DAILY_FOLDER` setting (default `01 Daily`).
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
@@ -26,6 +35,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sithija-jayasinghe/mac-dock/releases/tag/v0.1.0

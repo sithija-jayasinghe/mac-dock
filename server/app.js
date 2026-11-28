@@ -2,10 +2,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { requireAuth, tokenLink, tokenLogin } from './auth.js';
+import { launchApp } from './lib/launcher.js';
+import { appsRouter } from './routes/apps.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-export function createApp({ token }) {
+export function createApp({ token, apps = [], launch = launchApp }) {
   if (!token) throw new Error('createApp needs an access token');
 
   const app = express();
@@ -21,6 +23,7 @@ export function createApp({ token }) {
   const api = express.Router();
   api.use(requireAuth(token));
   api.get('/session', (req, res) => res.json({ ok: true }));
+  api.use('/apps', appsRouter({ apps, launch }));
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
 

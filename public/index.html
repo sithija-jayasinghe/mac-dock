@@ -11,6 +11,14 @@
   <main id="app">
     <section id="dock" class="dock" hidden>
       <h1>mac-dock</h1>
+      <section class="panel" aria-labelledby="schedule-title">
+        <div class="panel-head">
+          <h2 id="schedule-title" class="panel-title">Today</h2>
+          <span id="schedule-count" class="panel-meta"></span>
+        </div>
+        <div id="schedule" class="schedule" aria-live="polite"></div>
+      </section>
+
       <section class="panel" aria-labelledby="apps-title">
         <h2 id="apps-title" class="panel-title">Apps</h2>
         <div id="app-grid" class="app-grid"></div>

@@ -10,7 +10,24 @@
 <body>
   <main id="app">
     <section id="dock" class="dock" hidden>
-      <h1>mac-dock</h1>
+      <h1 class="visually-hidden">mac-dock</h1>
+      <header class="status-bar">
+        <div class="clock">
+          <time id="clock-time" class="clock-time"></time>
+          <span id="clock-date" class="clock-date"></span>
+        </div>
+        <div class="status-right">
+          <span id="battery" class="battery" hidden>
+            <span class="battery-icon" aria-hidden="true"><span class="battery-level"></span></span>
+            <span class="battery-text"></span>
+          </span>
+          <span id="connection" class="connection" role="status">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <span class="connection-text">Connecting</span>
+          </span>
+        </div>
+      </header>
+
       <section class="panel" aria-labelledby="schedule-title">
         <div class="panel-head">
           <h2 id="schedule-title" class="panel-title">Today</h2>

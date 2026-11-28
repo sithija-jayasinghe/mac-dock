@@ -1,6 +1,7 @@
 import { api, signIn, UnauthorizedError } from './api.js';
 import { renderLauncher } from './launcher.js';
 import { renderSchedule, startScheduleRefresh } from './schedule.js';
+import { startStatusBar } from './status.js';
 
 const dock = document.getElementById('dock');
 const signin = document.getElementById('signin');
@@ -17,7 +18,7 @@ async function boot() {
   try {
     await api('/session');
     show(dock);
-    await Promise.all([renderSchedule(), renderLauncher()]);
+    await Promise.all([startStatusBar(), renderSchedule(), renderLauncher()]);
     startScheduleRefresh();
   } catch (err) {
     if (!(err instanceof UnauthorizedError)) throw err;

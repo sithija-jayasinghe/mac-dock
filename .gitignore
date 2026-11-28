@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Secrets (access token lives here)
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

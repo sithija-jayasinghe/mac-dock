@@ -9,7 +9,21 @@
 </head>
 <body>
   <main id="app">
-    <h1>mac-dock</h1>
+    <section id="dock" class="dock" hidden>
+      <h1>mac-dock</h1>
+      <p class="muted">Connected to your Mac.</p>
+    </section>
+
+    <section id="signin" class="signin" hidden>
+      <h1>Sign in</h1>
+      <p class="muted">Paste the access token printed when the server started.</p>
+      <form id="signin-form" autocomplete="off">
+        <input id="signin-token" type="password" inputmode="text" autocapitalize="off"
+               spellcheck="false" placeholder="Access token" required>
+        <button type="submit">Connect</button>
+        <p id="signin-error" class="error" role="alert" hidden>That token didn't work.</p>
+      </form>
+    </section>
   </main>
   <script type="module" src="/js/app.js"></script>
 </body>

@@ -1,12 +1,17 @@
 import { config } from './config.js';
 import { createApp } from './app.js';
 import { lanAddress } from './lib/network.js';
+import { ensureToken } from './lib/token.js';
 
-const app = createApp();
+const token = ensureToken();
+const app = createApp({ token });
 
 app.listen(config.port, config.host, () => {
-  const url = `http://${lanAddress()}:${config.port}/`;
-  console.log(`mac-dock running`);
+  const base = `http://${lanAddress()}:${config.port}/`;
+  console.log('mac-dock running');
   console.log(`  Local:   http://localhost:${config.port}/`);
-  console.log(`  Network: ${url}`);
+  console.log(`  Network: ${base}`);
+  console.log('');
+  console.log('Open this on your iPhone (same Wi-Fi) to sign in:');
+  console.log(`  ${base}?token=${token}`);
 });

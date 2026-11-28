@@ -1,0 +1,25 @@
+{
+  "name": "mac-dock",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turn your iPhone into a control dock for your Mac",
+  "license": "MIT",
+  "author": "Sithija Jayasinghe",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sithija-jayasinghe/mac-dock.git"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

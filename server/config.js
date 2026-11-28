@@ -1,0 +1,19 @@
+import os from 'node:os';
+import path from 'node:path';
+
+// Load .env if present (Node 22 built-in, no dotenv dependency).
+try {
+  process.loadEnvFile();
+} catch {
+  // No .env yet; defaults below apply.
+}
+
+function expandHome(p) {
+  return p.startsWith('~') ? path.join(os.homedir(), p.slice(1)) : p;
+}
+
+export const config = {
+  port: Number(process.env.PORT) || 4321,
+  host: process.env.HOST || '0.0.0.0',
+  vaultPath: expandHome(process.env.VAULT_PATH || '~/Documents/Brain'),
+};

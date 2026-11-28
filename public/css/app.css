@@ -29,3 +29,41 @@ html, body {
   padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
            calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);
 }
+
+[hidden] { display: none !important; }
+
+h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
+.muted { color: var(--muted); margin: 0 0 20px; }
+.error { color: var(--danger); margin: 12px 0 0; }
+
+.signin {
+  max-width: 420px;
+  margin: 15vh auto 0;
+}
+
+.signin form { display: grid; gap: var(--gap); }
+
+.signin input,
+.signin button {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 0;
+  font: inherit;
+  font-size: 17px;
+}
+
+.signin input {
+  padding: 0 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.signin input:focus { outline: 2px solid var(--accent); }
+
+.signin button {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.signin button:active { opacity: 0.7; }

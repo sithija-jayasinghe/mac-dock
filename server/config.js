@@ -16,5 +16,6 @@ export const config = {
   port: Number(process.env.PORT) || 4321,
   host: process.env.HOST || '0.0.0.0',
   appsFile: path.resolve(process.env.APPS_FILE || 'apps.json'),
+  iconCacheDir: path.resolve('.cache', 'icons'),
   vaultPath: expandHome(process.env.VAULT_PATH || '~/Documents/Brain'),
 };

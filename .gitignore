@@ -6,6 +6,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Generated app icons
+.cache/
+
 # Logs
 npm-debug.log*
 *.log

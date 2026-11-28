@@ -14,6 +14,12 @@ function tile({ id, label }) {
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = label.charAt(0).toUpperCase();
 
+  const img = new Image();
+  img.alt = '';
+  img.decoding = 'async';
+  img.addEventListener('load', () => icon.replaceChildren(img), { once: true });
+  img.src = `/api/apps/${encodeURIComponent(id)}/icon`;
+
   const name = document.createElement('span');
   name.className = 'app-label';
   name.textContent = label;

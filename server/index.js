@@ -1,12 +1,14 @@
 import { config } from './config.js';
 import { createApp } from './app.js';
+import { createIconResolver } from './lib/appIcons.js';
 import { loadApps } from './lib/apps.js';
 import { lanAddress } from './lib/network.js';
 import { ensureToken } from './lib/token.js';
 
 const token = ensureToken();
 const apps = loadApps(config.appsFile);
-const app = createApp({ token, apps });
+const appIcon = createIconResolver({ cacheDir: config.iconCacheDir });
+const app = createApp({ token, apps, appIcon });
 
 app.listen(config.port, config.host, (err) => {
   if (err) {

@@ -1,25 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../server/app.js';
+import { listen, TEST_TOKEN } from './helpers.js';
 
-function listen(app) {
-  return new Promise((resolve) => {
-    const server = app.listen(0, '127.0.0.1', () => resolve(server));
-  });
-}
+const auth = { authorization: `Bearer ${TEST_TOKEN}` };
 
-test('serves the app shell', async (t) => {
-  const server = await listen(createApp());
+test('serves the app shell without a token', async (t) => {
+  const server = await listen(createApp({ token: TEST_TOKEN }));
   t.after(() => server.close());
-  const res = await fetch(`http://127.0.0.1:${server.address().port}/`);
+  const res = await fetch(`${server.url}/`);
   assert.equal(res.status, 200);
   assert.match(await res.text(), /<title>mac-dock<\/title>/);
 });
 
 test('unknown API routes return JSON 404', async (t) => {
-  const server = await listen(createApp());
+  const server = await listen(createApp({ token: TEST_TOKEN }));
   t.after(() => server.close());
-  const res = await fetch(`http://127.0.0.1:${server.address().port}/api/nope`);
+  const res = await fetch(`${server.url}/api/nope`, { headers: auth });
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), { error: 'not_found' });
 });

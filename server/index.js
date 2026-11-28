@@ -8,7 +8,12 @@ const token = ensureToken();
 const apps = loadApps(config.appsFile);
 const app = createApp({ token, apps });
 
-app.listen(config.port, config.host, () => {
+app.listen(config.port, config.host, (err) => {
+  if (err) {
+    const reason = err.code === 'EADDRINUSE' ? `port ${config.port} is already in use (set PORT in .env)` : err.message;
+    console.error(`mac-dock could not start: ${reason}`);
+    process.exit(1);
+  }
   const base = `http://${lanAddress()}:${config.port}/`;
   console.log(`mac-dock running (${apps.length} apps)`);
   console.log(`  Local:   http://localhost:${config.port}/`);

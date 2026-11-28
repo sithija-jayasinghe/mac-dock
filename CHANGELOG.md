@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- App launcher: a grid of the apps in `apps.json`. Tap a tile to open the app on the Mac.
+  The server only opens allowlisted apps, by id, with `open -a` through `execFile` (no shell).
+- Real Mac app icons on the tiles, converted from each app's `.icns` and cached in `.cache/icons`.
+
+### Fixed
+- The server now exits with a clear message when its port is already in use,
+  instead of printing its URLs and quitting silently.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -15,5 +26,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sithija-jayasinghe/mac-dock/releases/tag/v0.1.0

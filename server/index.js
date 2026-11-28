@@ -2,6 +2,7 @@ import { config } from './config.js';
 import { createApp } from './app.js';
 import { createIconResolver } from './lib/appIcons.js';
 import { loadApps } from './lib/apps.js';
+import { readBattery } from './lib/battery.js';
 import { readDailyNote } from './lib/dailyNote.js';
 import { lanAddress } from './lib/network.js';
 import { ensureToken } from './lib/token.js';
@@ -10,7 +11,7 @@ const token = ensureToken();
 const apps = loadApps(config.appsFile);
 const appIcon = createIconResolver({ cacheDir: config.iconCacheDir });
 const readNote = (date) => readDailyNote({ vaultPath: config.vaultPath, folder: config.dailyFolder, date });
-const app = createApp({ token, apps, appIcon, readNote });
+const app = createApp({ token, apps, appIcon, readNote, readBattery });
 
 app.listen(config.port, config.host, (err) => {
   if (err) {

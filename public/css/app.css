@@ -67,3 +67,84 @@ h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
 }
 
 .signin button:active { opacity: 0.7; }
+
+.panel { margin-top: 20px; }
+
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 18px var(--gap);
+}
+
+.app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  background: var(--surface-2);
+  font-size: 28px;
+  font-weight: 600;
+  overflow: hidden;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.app-tile:active .app-icon { transform: scale(0.9); opacity: 0.7; }
+.app-tile:disabled .app-icon { opacity: 0.5; }
+.app-tile:focus-visible .app-icon { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.app-label {
+  max-width: 100%;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 15px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.toast-error { color: var(--danger); }
+
+.app-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.app-icon:has(img) { background: none; }

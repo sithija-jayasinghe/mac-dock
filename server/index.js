@@ -1,14 +1,23 @@
 import { config } from './config.js';
 import { createApp } from './app.js';
+import { createIconResolver } from './lib/appIcons.js';
+import { loadApps } from './lib/apps.js';
 import { lanAddress } from './lib/network.js';
 import { ensureToken } from './lib/token.js';
 
 const token = ensureToken();
-const app = createApp({ token });
+const apps = loadApps(config.appsFile);
+const appIcon = createIconResolver({ cacheDir: config.iconCacheDir });
+const app = createApp({ token, apps, appIcon });
 
-app.listen(config.port, config.host, () => {
+app.listen(config.port, config.host, (err) => {
+  if (err) {
+    const reason = err.code === 'EADDRINUSE' ? `port ${config.port} is already in use (set PORT in .env)` : err.message;
+    console.error(`mac-dock could not start: ${reason}`);
+    process.exit(1);
+  }
   const base = `http://${lanAddress()}:${config.port}/`;
-  console.log('mac-dock running');
+  console.log(`mac-dock running (${apps.length} apps)`);
   console.log(`  Local:   http://localhost:${config.port}/`);
   console.log(`  Network: ${base}`);
   console.log('');

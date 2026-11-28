@@ -11,8 +11,13 @@
   <main id="app">
     <section id="dock" class="dock" hidden>
       <h1>mac-dock</h1>
-      <p class="muted">Connected to your Mac.</p>
+      <section class="panel" aria-labelledby="apps-title">
+        <h2 id="apps-title" class="panel-title">Apps</h2>
+        <div id="app-grid" class="app-grid"></div>
+      </section>
     </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
     <section id="signin" class="signin" hidden>
       <h1>Sign in</h1>

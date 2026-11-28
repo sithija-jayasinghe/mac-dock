@@ -1,4 +1,5 @@
 import { api, signIn, UnauthorizedError } from './api.js';
+import { renderLauncher } from './launcher.js';
 
 const dock = document.getElementById('dock');
 const signin = document.getElementById('signin');
@@ -15,6 +16,7 @@ async function boot() {
   try {
     await api('/session');
     show(dock);
+    await renderLauncher();
   } catch (err) {
     if (!(err instanceof UnauthorizedError)) throw err;
     show(signin);

@@ -1,0 +1,14 @@
+[
+  { "id": "safari", "label": "Safari", "app": "Safari" },
+  { "id": "chrome", "label": "Chrome", "app": "Google Chrome" },
+  { "id": "claude", "label": "Claude", "app": "Claude" },
+  { "id": "obsidian", "label": "Obsidian", "app": "Obsidian" },
+  { "id": "intellij", "label": "IntelliJ", "app": "IntelliJ IDEA" },
+  { "id": "xcode", "label": "Xcode", "app": "Xcode" },
+  { "id": "mail", "label": "Mail", "app": "Mail" },
+  { "id": "calendar", "label": "Calendar", "app": "Calendar" },
+  { "id": "notes", "label": "Notes", "app": "Notes" },
+  { "id": "whatsapp", "label": "WhatsApp", "app": "WhatsApp" },
+  { "id": "music", "label": "Music", "app": "Music" },
+  { "id": "settings", "label": "Settings", "app": "System Settings" }
+]

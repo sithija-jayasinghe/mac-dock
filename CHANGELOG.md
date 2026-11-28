@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Added
+- Status bar: a large clock and date, the Mac's battery level (charging and low
+  states, time remaining), and an online indicator that turns red when the Mac
+  stops answering.
+- `GET /api/status` with the server time and battery, read from `pmset -g batt`.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added
@@ -35,7 +43,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sithija-jayasinghe/mac-dock/releases/tag/v0.1.0

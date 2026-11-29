@@ -17,9 +17,12 @@
   <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true"></div>
+
   <main id="app">
     <section id="dock" class="dock" hidden>
       <h1 class="visually-hidden">mac-dock</h1>
+
       <div class="dock-main">
         <header class="status-bar">
           <div class="clock">
@@ -27,42 +30,65 @@
             <span id="clock-date" class="clock-date"></span>
           </div>
           <div class="status-right">
-            <span id="battery" class="battery" hidden>
+            <span id="battery" class="pill battery" hidden>
               <span class="battery-icon" aria-hidden="true"><span class="battery-level"></span></span>
               <span class="battery-text"></span>
             </span>
-            <span id="connection" class="connection" role="status">
+            <span id="connection" class="pill connection" role="status">
               <span class="connection-dot" aria-hidden="true"></span>
               <span class="connection-text">Connecting</span>
             </span>
           </div>
         </header>
 
-        <section class="panel" aria-labelledby="schedule-title">
-          <div class="panel-head">
-            <h2 id="schedule-title" class="panel-title">Today</h2>
-            <span id="schedule-count" class="panel-meta"></span>
-          </div>
-          <div id="schedule" class="schedule" aria-live="polite"></div>
+        <section id="up-next" class="glass card up-next" aria-live="polite">
+          <span class="up-next-label"></span>
+          <span class="up-next-title"></span>
+          <span class="up-next-meta"></span>
         </section>
+
+        <button id="today-card" type="button" class="glass card today-card" aria-haspopup="dialog" aria-controls="sheet">
+          <span class="progress-ring" aria-hidden="true">
+            <svg viewBox="0 0 36 36"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-value" cx="18" cy="18" r="15.5"/></svg>
+          </span>
+          <span class="today-text">
+            <span class="today-title">Today</span>
+            <span id="today-summary" class="today-summary"></span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
       <div class="dock-side">
-        <section class="panel" aria-labelledby="apps-title">
-          <h2 id="apps-title" class="panel-title">Apps</h2>
+        <section class="glass tray" aria-label="Apps">
           <div id="app-grid" class="app-grid"></div>
         </section>
 
-        <a class="claude-button" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
-          <svg class="claude-button-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6A.5.5 0 0 1 5 19.2V16h-.5A.5.5 0 0 1 4 15.5z"
-                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M9 9.5h6M9 12.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <a class="glass claude-pill" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
+          <svg class="claude-glyph" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 3.5l1.9 5.6 5.6 1.9-5.6 1.9L11 18.5l-1.9-5.6L3.5 11l5.6-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
           </svg>
           <span>Ask Claude</span>
         </a>
       </div>
     </section>
+
+    <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+      <div class="sheet-scrim" data-close></div>
+      <div class="glass sheet-panel">
+        <div class="sheet-grabber" aria-hidden="true"></div>
+        <header class="sheet-header">
+          <div>
+            <h2 id="sheet-title" class="sheet-title">Today</h2>
+            <span id="schedule-count" class="sheet-meta"></span>
+          </div>
+          <button type="button" class="sheet-close" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <div id="schedule" class="schedule" aria-live="polite"></div>
+      </div>
+    </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-29
+
+### Added
+- Background service: `npm run service:install` starts mac-dock at login with
+  no terminal open and restarts it if it crashes (a per-user LaunchAgent).
+  Also `service:uninstall`, `service:status`, `service:restart` and `service:logs`.
+- Stable iPhone address using the Mac's `.local` name, which keeps working when
+  the router gives the Mac a new IP address.
+- `npm run link` prints the sign-in links and token.
+
+### Changed
+- The access token is printed only in an interactive terminal, never into the
+  background service's log file.
+
 ## [0.6.0] - 2026-11-29
 
 ### Added
@@ -65,7 +79,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.3.0...v0.4.0

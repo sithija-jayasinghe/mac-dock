@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-29
+
+### Added
+- A light haptic tick when tapping an app, a page dot, Today, a task,
+  closing the sheet or Ask Claude. On iPhone this needs iOS 18 or later
+  with System Haptics on; other browsers use the vibration API.
+
 ## [0.9.0] - 2026-11-29
 
 ### Added
@@ -105,7 +112,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.6.0...v0.7.0

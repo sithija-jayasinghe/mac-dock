@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
+### Added
+- Installable web app: manifest, home-screen icons and Apple full-screen tags,
+  so Add to Home Screen opens it without Safari's bars.
+- StandBy-style landscape layout: a large clock and the schedule on the left,
+  apps and Ask Claude on the right.
+
+### Changed
+- Heading emoji get consistent spacing, and long-press previews and page
+  bounce are turned off so it feels like a native app.
+
+### Fixed
+- Static files are revalidated on every load, so the home-screen app no longer
+  risks running stale code after an update.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added
@@ -49,7 +65,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.2.0...v0.3.0

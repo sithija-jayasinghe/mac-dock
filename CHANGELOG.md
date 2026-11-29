@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-29
+
+### Added
+- The app tray swipes between pages like the home screen, with page dots
+  you can also tap. Landscape shows 8 apps per page with bigger icons;
+  portrait keeps 12.
+
+### Changed
+- Opening an app bounces its icon like the Mac Dock, then shows a glowing
+  dot under it; a failed launch shakes the icon. This replaces the square
+  spinner overlay.
+
 ## [0.8.0] - 2026-11-29
 
 ### Changed
@@ -93,7 +105,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.5.0...v0.6.0

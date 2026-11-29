@@ -17,6 +17,18 @@ function shortHeading(heading) {
   return heading.replace(/\s*\([^)]*\)\s*$/, '');
 }
 
+// Puts a leading emoji in its own span so it gets consistent spacing.
+function heading(text) {
+  const h = el('h3', 'schedule-heading');
+  const match = /^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u.exec(text);
+  if (match) {
+    h.append(el('span', 'schedule-heading-emoji', match[1]), match[2]);
+  } else {
+    h.textContent = text;
+  }
+  return h;
+}
+
 function timeLabel({ start, end }) {
   return end ? `${start}–${end}` : start;
 }
@@ -73,12 +85,12 @@ function render(note) {
 
   const parts = [];
   if (note.timeline.length) {
-    parts.push(el('h3', 'schedule-heading', '🕒 Timeline'), list(note.timeline));
+    parts.push(heading('🕒 Timeline'), list(note.timeline));
   }
   for (const section of note.sections) {
     const entries = note.timeline.length ? section.items.filter((i) => !i.start) : section.items;
     if (!entries.length) continue;
-    parts.push(el('h3', 'schedule-heading', shortHeading(section.heading ?? 'Tasks')), list(entries));
+    parts.push(heading(shortHeading(section.heading ?? 'Tasks')), list(entries));
   }
   root.replaceChildren(...parts);
 }

@@ -4,51 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mac Dock">
+  <meta name="format-detection" content="telephone=no">
   <title>mac-dock</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
   <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
   <main id="app">
     <section id="dock" class="dock" hidden>
       <h1 class="visually-hidden">mac-dock</h1>
-      <header class="status-bar">
-        <div class="clock">
-          <time id="clock-time" class="clock-time"></time>
-          <span id="clock-date" class="clock-date"></span>
-        </div>
-        <div class="status-right">
-          <span id="battery" class="battery" hidden>
-            <span class="battery-icon" aria-hidden="true"><span class="battery-level"></span></span>
-            <span class="battery-text"></span>
-          </span>
-          <span id="connection" class="connection" role="status">
-            <span class="connection-dot" aria-hidden="true"></span>
-            <span class="connection-text">Connecting</span>
-          </span>
-        </div>
-      </header>
+      <div class="dock-main">
+        <header class="status-bar">
+          <div class="clock">
+            <time id="clock-time" class="clock-time"></time>
+            <span id="clock-date" class="clock-date"></span>
+          </div>
+          <div class="status-right">
+            <span id="battery" class="battery" hidden>
+              <span class="battery-icon" aria-hidden="true"><span class="battery-level"></span></span>
+              <span class="battery-text"></span>
+            </span>
+            <span id="connection" class="connection" role="status">
+              <span class="connection-dot" aria-hidden="true"></span>
+              <span class="connection-text">Connecting</span>
+            </span>
+          </div>
+        </header>
 
-      <section class="panel" aria-labelledby="schedule-title">
-        <div class="panel-head">
-          <h2 id="schedule-title" class="panel-title">Today</h2>
-          <span id="schedule-count" class="panel-meta"></span>
-        </div>
-        <div id="schedule" class="schedule" aria-live="polite"></div>
-      </section>
+        <section class="panel" aria-labelledby="schedule-title">
+          <div class="panel-head">
+            <h2 id="schedule-title" class="panel-title">Today</h2>
+            <span id="schedule-count" class="panel-meta"></span>
+          </div>
+          <div id="schedule" class="schedule" aria-live="polite"></div>
+        </section>
+      </div>
 
-      <section class="panel" aria-labelledby="apps-title">
-        <h2 id="apps-title" class="panel-title">Apps</h2>
-        <div id="app-grid" class="app-grid"></div>
-      </section>
+      <div class="dock-side">
+        <section class="panel" aria-labelledby="apps-title">
+          <h2 id="apps-title" class="panel-title">Apps</h2>
+          <div id="app-grid" class="app-grid"></div>
+        </section>
 
-      <a class="claude-button" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
-        <svg class="claude-button-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6A.5.5 0 0 1 5 19.2V16h-.5A.5.5 0 0 1 4 15.5z"
-                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M9 9.5h6M9 12.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span>Ask Claude</span>
-      </a>
+        <a class="claude-button" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
+          <svg class="claude-button-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6A.5.5 0 0 1 5 19.2V16h-.5A.5.5 0 0 1 4 15.5z"
+                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 9.5h6M9 12.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>Ask Claude</span>
+        </a>
+      </div>
     </section>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

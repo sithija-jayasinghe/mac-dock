@@ -13,7 +13,13 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "link": "node scripts/link.js",
+    "service:install": "node scripts/service.js install",
+    "service:uninstall": "node scripts/service.js uninstall",
+    "service:status": "node scripts/service.js status",
+    "service:restart": "node scripts/service.js restart",
+    "service:logs": "node scripts/service.js logs"
   },
   "repository": {
     "type": "git",

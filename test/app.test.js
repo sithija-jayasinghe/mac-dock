@@ -54,3 +54,13 @@ test('the shell has the full-screen home-screen tags', async (t) => {
   assert.match(html, /<link rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png">/);
   assert.match(html, /viewport-fit=cover/);
 });
+
+test('code revalidates on every load and images are cached', async (t) => {
+  const server = await listen(createApp({ token: TEST_TOKEN }));
+  t.after(() => server.close());
+  for (const file of ['/', '/js/app.js', '/css/app.css', '/manifest.webmanifest']) {
+    assert.equal((await fetch(`${server.url}${file}`)).headers.get('cache-control'), 'no-cache', file);
+  }
+  const icon = await fetch(`${server.url}/icons/icon-192.png`);
+  assert.equal(icon.headers.get('cache-control'), 'public, max-age=86400');
+});

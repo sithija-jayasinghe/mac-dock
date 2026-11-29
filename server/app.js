@@ -32,6 +32,9 @@ export function createApp({
     express.static(publicDir, {
       setHeaders(res, file) {
         if (file.endsWith('.webmanifest')) res.type('application/manifest+json');
+        // Revalidate the shell, scripts and styles on every load so the home-screen
+        // app never runs stale code after an update; images may be cached for a day.
+        res.set('Cache-Control', file.endsWith('.png') ? 'public, max-age=86400' : 'no-cache');
       },
     }),
   );

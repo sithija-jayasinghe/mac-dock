@@ -14,10 +14,15 @@ function tile({ id, label }) {
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = label.charAt(0).toUpperCase();
 
+  // Overlay for launch feedback (spinner, then a check), kept when the icon loads.
+  const state = document.createElement('span');
+  state.className = 'tile-state';
+  icon.append(state);
+
   const img = new Image();
   img.alt = '';
   img.decoding = 'async';
-  img.addEventListener('load', () => icon.replaceChildren(img), { once: true });
+  img.addEventListener('load', () => icon.replaceChildren(img, state), { once: true });
   img.src = `/api/apps/${encodeURIComponent(id)}/icon`;
 
   const name = document.createElement('span');
@@ -29,17 +34,32 @@ function tile({ id, label }) {
   return button;
 }
 
+const MIN_SPIN_MS = 450;
+const DONE_MS = 1100;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function launch(button, label) {
   if (button.disabled) return;
   button.disabled = true;
+  button.classList.remove('is-launched', 'is-failed');
+  button.classList.add('is-launching');
+  const started = Date.now();
+  let ok = false;
   try {
     await api(`/apps/${encodeURIComponent(button.dataset.id)}/launch`, { method: 'POST' });
-    toast(`Opened ${label}`);
+    ok = true;
   } catch {
-    toast(`Couldn't open ${label}`, { error: true });
-  } finally {
-    button.disabled = false;
+    ok = false;
   }
+  await wait(Math.max(0, MIN_SPIN_MS - (Date.now() - started)));
+  button.classList.remove('is-launching');
+  button.classList.add(ok ? 'is-launched' : 'is-failed');
+  if (!ok) toast(`Couldn't open ${label}`, { error: true });
+  button.setAttribute('aria-label', ok ? `${label}, opened` : `${label}, couldn't open`);
+  await wait(DONE_MS);
+  button.classList.remove('is-launched', 'is-failed');
+  button.removeAttribute('aria-label');
+  button.disabled = false;
 }
 
 export async function renderLauncher() {

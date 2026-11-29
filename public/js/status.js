@@ -26,6 +26,15 @@ function tickClock() {
   if (period) timeEl.append(Object.assign(document.createElement('span'), { className: 'clock-period', textContent: period }));
   timeEl.dateTime = now.toISOString();
   dateEl.textContent = dateFormat.format(now);
+  document.documentElement.dataset.daypart = daypart(now.getHours());
+}
+
+// Tints the background glow: warm mornings and evenings, cool days, deep nights.
+function daypart(hour) {
+  if (hour >= 5 && hour < 10) return 'morning';
+  if (hour >= 10 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 21) return 'evening';
+  return 'night';
 }
 
 function formatRemaining(minutes) {

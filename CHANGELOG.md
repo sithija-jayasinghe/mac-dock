@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-29
+
+### Changed
+- Redesigned the dock: glass cards, a large rounded clock and a background glow
+  that follows the time of day.
+- The home screen shows an Up next card and a Today card with a progress ring;
+  the full task list opens in a sheet.
+- Apps sit in a frosted tray with Ask Claude as a pill below it.
+- Landscape (StandBy) uses two equal columns that share top and bottom edges.
+- Schedule headings no longer show emoji.
+
+### Added
+- App tiles show launching, launched and failed states.
+
 ## [0.7.0] - 2026-11-29
 
 ### Added
@@ -79,7 +93,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.4.0...v0.5.0

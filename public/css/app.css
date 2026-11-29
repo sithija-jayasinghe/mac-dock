@@ -354,3 +354,94 @@ h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
 .claude-button:active { transform: scale(0.98); opacity: 0.8; }
 .claude-button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .claude-button-icon { width: 24px; height: 24px; }
+
+/* Landscape phone: StandBy-style two columns that fill the screen.
+   Left: big clock and today's schedule. Right: apps and Ask Claude.
+   Sizes scale with height so it also fits under Safari's bars (~280px). */
+@media (orientation: landscape) and (max-height: 600px) {
+  html, body { overflow: hidden; }
+
+  #app {
+    height: 100dvh;
+    padding-top: calc(env(safe-area-inset-top) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+  }
+
+  .dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px;
+    height: 100%;
+  }
+
+  .dock-main,
+  .dock-side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Clock on its own row; date and the status pills share the row below. */
+  .status-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "time time"
+      "date status";
+    align-items: center;
+    row-gap: 4px;
+  }
+
+  .clock { display: contents; }
+  .clock-time { grid-area: time; font-size: clamp(40px, 17vh, 72px); }
+  .clock-date { grid-area: date; margin-top: 0; }
+  .status-right { grid-area: status; padding-bottom: 0; }
+
+  .battery,
+  .connection { min-height: 26px; font-size: 13px; }
+
+  .panel-title { margin-bottom: 8px; }
+
+  .dock-main .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 10px;
+  }
+
+  .schedule {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .task { padding: 8px 0; }
+  .task-body { font-size: 15px; }
+
+  .dock-side .panel {
+    flex: 1;
+    min-height: 0;
+    margin-top: 0;
+    overflow-y: auto;
+  }
+
+  /* 12 apps in two rows of six. */
+  .app-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px 6px;
+  }
+
+  .app-tile { gap: 4px; }
+  .app-icon { width: clamp(38px, 12vh, 52px); height: clamp(38px, 12vh, 52px); border-radius: 22%; font-size: 20px; }
+  .app-label { font-size: 11px; }
+
+  .claude-button {
+    flex: none;
+    min-height: clamp(40px, 13vh, 52px);
+    margin-top: 10px;
+    font-size: 16px;
+  }
+}

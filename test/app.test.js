@@ -43,3 +43,14 @@ test('manifest and icons are public', async (t) => {
   }
   assert.equal((await fetch(`${server.url}/icons/apple-touch-icon.png`)).status, 200);
 });
+
+test('the shell has the full-screen home-screen tags', async (t) => {
+  const server = await listen(createApp({ token: TEST_TOKEN }));
+  t.after(() => server.close());
+  const html = await (await fetch(`${server.url}/`)).text();
+  assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/);
+  assert.match(html, /<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">/);
+  assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png">/);
+  assert.match(html, /viewport-fit=cover/);
+});

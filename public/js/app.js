@@ -1,4 +1,5 @@
 import { api, signIn, UnauthorizedError } from './api.js';
+import { startHaptics } from './haptics.js';
 import { renderLauncher } from './launcher.js';
 import { renderSchedule, startScheduleRefresh } from './schedule.js';
 import { startStatusBar } from './status.js';
@@ -38,4 +39,5 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
+startHaptics();
 boot();

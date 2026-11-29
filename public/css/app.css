@@ -280,11 +280,60 @@ button { font: inherit; color: inherit; }
   padding: 18px 14px 14px;
 }
 
-.app-grid {
+/* Pages swipe sideways like the home screen; only the tray scrolls. */
+.app-pager {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-pager::-webkit-scrollbar { display: none; }
+
+.app-page {
+  flex: 0 0 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
   gap: 16px 8px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
+
+.page-dots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.page-dots[hidden] { display: none; }
+
+/* Each dot sits in a larger tap area. */
+.page-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.page-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.3);
+  transition: background 200ms ease;
+}
+
+.page-dot.is-active::before { background: #fff; }
 
 .app-tile {
   position: relative;
@@ -671,14 +720,17 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 
   .today-card { min-height: var(--row-bottom); padding-block: 0; }
 
-  .tray { flex: 1; min-height: 0; display: flex; padding: 10px; }
-  .app-grid {
-    flex: 1;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .tray { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 10px 4px; }
+  .app-pager { flex: 1; min-height: 0; }
+  /* Two fixed rows, so a part-filled last page keeps the same row positions. */
+  .tray { --icon: clamp(44px, 17vh, 72px); }
+  .app-page {
+    grid-template-rows: repeat(2, calc(var(--icon) + 22px));
     align-content: center;
-    gap: clamp(8px, 5vh, 22px) 4px;
+    gap: clamp(8px, 5vh, 24px) 4px;
   }
-  .app-icon { width: clamp(40px, 15vh, 60px); height: clamp(40px, 15vh, 60px); font-size: 20px; }
+  .page-dots { margin-top: 0; }
+  .app-icon { width: var(--icon); height: var(--icon); font-size: 20px; }
   .app-label { font-size: 11px; }
   .claude-pill { flex: none; min-height: var(--row-bottom); font-size: 16px; }
 

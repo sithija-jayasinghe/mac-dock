@@ -28,7 +28,13 @@ export function createApp({
   app.post('/auth/token', tokenLogin(token));
 
   // Static shell, manifest and icons stay public so iOS can fetch them without the cookie.
-  app.use(express.static(publicDir));
+  app.use(
+    express.static(publicDir, {
+      setHeaders(res, file) {
+        if (file.endsWith('.webmanifest')) res.type('application/manifest+json');
+      },
+    }),
+  );
 
   const api = express.Router();
   api.use(requireAuth(token));

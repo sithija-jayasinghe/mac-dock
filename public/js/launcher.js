@@ -20,7 +20,7 @@ function tile({ id, label }) {
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = label.charAt(0).toUpperCase();
 
-  // Overlay for launch feedback (spinner, then a check), kept when the icon loads.
+  // The running dot shown under the icon after a launch, kept when the icon loads.
   const state = document.createElement('span');
   state.className = 'tile-state';
   icon.append(state);
@@ -40,8 +40,10 @@ function tile({ id, label }) {
   return button;
 }
 
-const MIN_SPIN_MS = 450;
-const DONE_MS = 1100;
+// One bounce of the CSS dock-bounce animation. The icon stops only after
+// whole bounces, so it never freezes in mid-air.
+const BOUNCE_MS = 760;
+const DONE_MS = 1600;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function launch(button, label) {
@@ -57,7 +59,8 @@ async function launch(button, label) {
   } catch {
     ok = false;
   }
-  await wait(Math.max(0, MIN_SPIN_MS - (Date.now() - started)));
+  const elapsed = Date.now() - started;
+  await wait(Math.max(1, Math.ceil(elapsed / BOUNCE_MS)) * BOUNCE_MS - elapsed);
   button.classList.remove('is-launching');
   button.classList.add(ok ? 'is-launched' : 'is-failed');
   if (!ok) toast(`Couldn't open ${label}`, { error: true });

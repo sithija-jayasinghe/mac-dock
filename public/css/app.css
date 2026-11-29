@@ -16,6 +16,7 @@
 
 html, body {
   margin: 0;
+  overscroll-behavior-y: none;
   height: 100%;
   background: var(--bg);
   color: var(--text);
@@ -84,6 +85,13 @@ h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 18px var(--gap);
 }
+
+.app-tile,
+.claude-button {
+  -webkit-touch-callout: none; /* no long-press link or image preview */
+}
+
+.app-tile img { pointer-events: none; }
 
 .app-tile {
   display: flex;
@@ -165,10 +173,15 @@ h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
 }
 
 .schedule-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 14px 0 6px;
   font-size: 15px;
   font-weight: 600;
 }
+
+.schedule-heading-emoji { width: 1.25em; text-align: center; }
 
 .schedule-empty { margin: 14px 0; color: var(--muted); }
 

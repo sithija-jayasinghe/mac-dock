@@ -4,7 +4,7 @@ import { createIconResolver } from './lib/appIcons.js';
 import { loadApps } from './lib/apps.js';
 import { readBattery } from './lib/battery.js';
 import { readDailyNote } from './lib/dailyNote.js';
-import { lanAddress } from './lib/network.js';
+import { dockUrls, signInUrl } from './lib/network.js';
 import { ensureToken } from './lib/token.js';
 
 const token = ensureToken();
@@ -19,11 +19,17 @@ app.listen(config.port, config.host, (err) => {
     console.error(`mac-dock could not start: ${reason}`);
     process.exit(1);
   }
-  const base = `http://${lanAddress()}:${config.port}/`;
+  const urls = dockUrls(config.port);
   console.log(`mac-dock running (${apps.length} apps)`);
-  console.log(`  Local:   http://localhost:${config.port}/`);
-  console.log(`  Network: ${base}`);
+  console.log(`  iPhone:  ${urls.stable}  (stable, use this one)`);
+  console.log(`  IP:      ${urls.ip}`);
+  console.log(`  Local:   ${urls.local}`);
   console.log('');
-  console.log('Open this on your iPhone (same Wi-Fi) to sign in:');
-  console.log(`  ${base}?token=${token}`);
+  // Only show the token in an interactive terminal, never in a background service's log file.
+  if (process.stdout.isTTY) {
+    console.log('Open this on your iPhone (same Wi-Fi) to sign in:');
+    console.log(`  ${signInUrl(urls.stable, token)}`);
+  } else {
+    console.log('Run `npm run link` to print the sign-in link.');
+  }
 });

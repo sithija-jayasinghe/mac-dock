@@ -13,7 +13,8 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "link": "node scripts/link.js"
   },
   "repository": {
     "type": "git",

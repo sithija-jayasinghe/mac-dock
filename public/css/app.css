@@ -277,21 +277,72 @@ button { font: inherit; color: inherit; }
 
 .tray {
   border-radius: var(--r-card);
-  padding: 18px 14px 14px;
+  padding: 4px 14px 14px;
 }
 
-.app-grid {
+/* Pages swipe sideways like the home screen; only the tray scrolls. */
+.app-pager {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-pager::-webkit-scrollbar { display: none; }
+
+.app-page {
+  flex: 0 0 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
   gap: 16px 8px;
+  /* Headroom so a bouncing icon is not clipped by the scroller. */
+  padding: 18px 0 4px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
+
+.page-dots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.page-dots[hidden] { display: none; }
+
+/* Each dot sits in a larger tap area. */
+.page-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.page-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.3);
+  transition: background 200ms ease;
+}
+
+.page-dot.is-active::before { background: #fff; }
 
 .app-tile {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 15px;
   padding: 0;
   border: 0;
   background: none;
@@ -338,56 +389,62 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
-/* Launch feedback: a spinning ring while the Mac opens the app, then a check. */
+/* Launch feedback, the way the Mac Dock does it: the icon bounces while
+   the app opens, then a glowing dot appears under it. A failure shakes. */
+.is-launching .app-icon {
+  animation: dock-bounce 760ms infinite;
+}
+
+.is-launched .app-icon {
+  animation: dock-land 420ms var(--spring);
+}
+
+.is-failed .app-icon { animation: shake 420ms ease; }
+
+/* The running dot, under the icon (it lives inside the icon, so it sits
+   in the gap above the label). */
 .tile-state {
   position: absolute;
-  inset: 1px;
-  display: grid;
-  place-items: center;
-  border-radius: 22.5%;
+  left: 50%;
+  top: calc(100% + 8px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.75);
   opacity: 0;
+  transform: translateX(-50%) scale(0);
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 500ms ease, transform 500ms ease;
 }
 
-.is-launching .tile-state,
-.is-launched .tile-state,
-.is-failed .tile-state { opacity: 1; }
-
-.is-launching .tile-state,
 .is-launched .tile-state {
-  background: rgb(0 0 0 / 0.6);
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  transition: opacity 200ms ease, transform 420ms var(--spring);
 }
 
-.is-launching .tile-state::before {
-  content: "";
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 3px solid rgb(255 255 255 / 0.28);
-  border-top-color: #fff;
-  animation: spin 700ms linear infinite;
+.is-launching .app-label,
+.is-launched .app-label { color: var(--text); }
+
+/* Rise fast, hang, drop, then a small squash on landing. */
+@keyframes dock-bounce {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  42% { transform: translateY(-30%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  78% { transform: translateY(0) scale(1.06, 0.92); animation-timing-function: ease-out; }
+  100% { transform: translateY(0) scale(1); }
 }
 
-.is-launched .tile-state::before {
-  content: "";
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--ok)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 18px no-repeat;
-  animation: pop 360ms var(--spring);
+@keyframes dock-land {
+  0% { transform: scale(1.06, 0.92); }
+  100% { transform: scale(1); }
 }
 
-.is-failed .app-icon { animation: shake 360ms ease; }
-
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
 @keyframes shake {
-  25% { transform: translateX(-5px); }
-  50% { transform: translateX(5px); }
-  75% { transform: translateX(-3px); }
+  20% { transform: translateX(-6px) rotate(-3deg); }
+  40% { transform: translateX(6px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(3px) rotate(1deg); }
 }
 
 /* ---------- Claude ---------- */
@@ -671,14 +728,17 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 
   .today-card { min-height: var(--row-bottom); padding-block: 0; }
 
-  .tray { flex: 1; min-height: 0; display: flex; padding: 10px; }
-  .app-grid {
-    flex: 1;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .tray { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 10px 4px; }
+  .app-pager { flex: 1; min-height: 0; }
+  /* Two fixed rows, so a part-filled last page keeps the same row positions. */
+  .tray { --icon: clamp(44px, 17vh, 72px); }
+  .app-page {
+    grid-template-rows: repeat(2, calc(var(--icon) + 31px));
     align-content: center;
-    gap: clamp(8px, 5vh, 22px) 4px;
+    gap: clamp(8px, 5vh, 24px) 4px;
   }
-  .app-icon { width: clamp(40px, 15vh, 60px); height: clamp(40px, 15vh, 60px); font-size: 20px; }
+  .page-dots { margin-top: 0; }
+  .app-icon { width: var(--icon); height: var(--icon); font-size: 20px; }
   .app-label { font-size: 11px; }
   .claude-pill { flex: none; min-height: var(--row-bottom); font-size: 16px; }
 

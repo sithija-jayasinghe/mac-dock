@@ -20,3 +20,10 @@ test('unknown API routes return JSON 404', async (t) => {
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), { error: 'not_found' });
 });
+
+test('the shell links to claude.ai in a new context', async (t) => {
+  const server = await listen(createApp({ token: TEST_TOKEN }));
+  t.after(() => server.close());
+  const html = await (await fetch(`${server.url}/`)).text();
+  assert.match(html, /<a class="claude-button" href="https:\/\/claude\.ai" target="_blank" rel="noopener noreferrer">/);
+});

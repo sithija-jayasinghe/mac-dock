@@ -332,3 +332,25 @@ h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
 .connection-online .connection-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .connection-offline { color: var(--danger); }
 .connection-offline .connection-dot { background: var(--danger); }
+
+/* Opens claude.ai; iOS hands the link to the Claude app when it is installed. */
+.claude-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  margin-top: 24px;
+  border-radius: var(--radius);
+  background: #d97757;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.claude-button:active { transform: scale(0.98); opacity: 0.8; }
+.claude-button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.claude-button-icon { width: 24px; height: 24px; }

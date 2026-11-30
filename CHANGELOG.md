@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
+### Added
+- Claude screen, between Home and Dev: rings for how much of the 5-hour and
+  weekly Claude usage is used, with time until each resets (amber at 80%,
+  red at 95%); a "Needs you" card when a session waits for an approval;
+  every open Claude Code session marked Working, Waiting on you or Idle,
+  with a flag for turns running over 20 minutes; tasks finished in the last
+  12 hours with how long they took; and an Open on Mac button that brings
+  the Claude app forward. The screen fits the phone without scrolling.
+- `npm run agent:install` and `agent:uninstall` add or remove mac-dock's
+  background hooks in Claude Code's settings (with a backup first). The
+  hooks keep only the event, session id, project folder and tool name.
+- `CLAUDE_PATH` setting for Claude Code outside `~/.local/bin`.
+
+### Changed
+- The Dev screen is now the third screen.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added
@@ -143,7 +161,8 @@ auth and the background service.
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.10.0...v1.0.0

@@ -17,3 +17,7 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# Local AI assistant files (not part of the project)
+CLAUDE.md
+.claude/

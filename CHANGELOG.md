@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
+### Added
+- Running section on the Dev screen: dev servers listening on a port, shown
+  as pills with project, port and runtime, and hidden when nothing runs.
+  Stop asks for a second tap. Only language runtimes (node, python, ruby,
+  ...) are listed; system services, databases and mac-dock itself are not.
+
+### Changed
+- Pull requests refresh every 30 seconds instead of every minute.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
@@ -132,7 +143,8 @@ auth and the background service.
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.10.0...v1.0.0
 [0.10.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.9.0...v0.10.0

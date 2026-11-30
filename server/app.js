@@ -17,6 +17,8 @@ export function createApp({
   appIcon = async () => null,
   readBattery = async () => null,
   readPullRequests = async () => ({ mine: [], review: [] }),
+  listDevServers = async () => [],
+  stopDevServer = async () => false,
   clock,
   readNote = async (date) => ({ date, found: false, title: null, sections: [], timeline: [], counts: { total: 0, done: 0 } }),
   now,
@@ -48,7 +50,7 @@ export function createApp({
   api.use('/apps', appsRouter({ apps, launch, appIcon }));
   api.use('/schedule', scheduleRouter({ readNote, now }));
   api.use('/status', statusRouter({ readBattery, now }));
-  api.use('/dev', devRouter({ readPullRequests, clock }));
+  api.use('/dev', devRouter({ readPullRequests, listDevServers, stopDevServer, clock }));
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
 

@@ -17,6 +17,7 @@ const TAPPABLE = [
   '.screen-dot',
   '.dev-refresh',
   '.pr-row',
+  '.run-stop',
 ].join(',');
 
 const canVibrate = typeof navigator.vibrate === 'function';

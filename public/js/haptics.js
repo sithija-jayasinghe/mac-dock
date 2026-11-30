@@ -14,6 +14,9 @@ const TAPPABLE = [
   '.sheet-scrim',
   '.task',
   '.claude-pill',
+  '.screen-dot',
+  '.dev-refresh',
+  '.pr-row',
 ].join(',');
 
 const canVibrate = typeof navigator.vibrate === 'function';
@@ -38,7 +41,7 @@ function hiddenSwitch() {
 
 export function tick() {
   if (canVibrate) {
-    navigator.vibrate(8);
+    if (navigator.userActivation?.isActive !== false) navigator.vibrate(8);
     return;
   }
   // Clicking the label can move focus to the hidden switch; put it back.

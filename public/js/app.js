@@ -1,7 +1,9 @@
 import { api, signIn, UnauthorizedError } from './api.js';
+import { renderDev, startDevRefresh } from './dev.js';
 import { startHaptics } from './haptics.js';
 import { renderLauncher } from './launcher.js';
 import { renderSchedule, startScheduleRefresh } from './schedule.js';
+import { startScreens } from './screens.js';
 import { startStatusBar } from './status.js';
 
 const dock = document.getElementById('dock');
@@ -19,8 +21,10 @@ async function boot() {
   try {
     await api('/session');
     show(dock);
-    await Promise.all([startStatusBar(), renderSchedule(), renderLauncher()]);
+    startScreens();
+    await Promise.all([startStatusBar(), renderSchedule(), renderLauncher(), renderDev()]);
     startScheduleRefresh();
+    startDevRefresh();
   } catch (err) {
     if (!(err instanceof UnauthorizedError)) throw err;
     show(signin);

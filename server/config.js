@@ -17,6 +17,8 @@ export const config = {
   host: process.env.HOST || '0.0.0.0',
   appsFile: path.resolve(process.env.APPS_FILE || 'apps.json'),
   iconCacheDir: path.resolve('.cache', 'icons'),
+  // Written by scripts/claude-hook.js (npm run agent:install).
+  agentEventsFile: path.resolve('.cache', 'agent', 'events.jsonl'),
   vaultPath: expandHome(process.env.VAULT_PATH || '~/Documents/Brain'),
   dailyFolder: process.env.DAILY_FOLDER || '01 Daily',
 };

@@ -77,6 +77,48 @@
       </div>
       </div>
 
+      <div class="screen agent" id="screen-agent" aria-label="Claude">
+        <header class="dev-header">
+          <div>
+            <h2 class="dev-title">Claude</h2>
+            <span id="agent-meta" class="dev-meta"></span>
+          </div>
+          <button id="agent-open" type="button" class="glass agent-open" aria-label="Open Claude on the Mac">
+            <svg class="claude-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5l1.9 5.6 5.6 1.9-5.6 1.9L11 18.5l-1.9-5.6L3.5 11l5.6-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+            <span>Open on Mac</span>
+          </button>
+        </header>
+
+        <div class="agent-grid">
+          <div class="agent-col agent-left">
+            <section class="glass card agent-usage" aria-labelledby="usage-title">
+              <h3 id="usage-title" class="dev-group-title">Usage</h3>
+              <div id="usage-rings" class="usage-rings">
+                <p class="dev-empty">Checking usage…</p>
+            </div>
+            </section>
+
+            <section class="glass card dev-group agent-finished" aria-labelledby="finished-title">
+              <h3 id="finished-title" class="dev-group-title">Recently finished</h3>
+              <ul id="finished-list" class="agent-list"></ul>
+            </section>
+          </div>
+
+          <div class="agent-col agent-right">
+            <!-- Hidden until a session asks for an approval. -->
+            <section id="needs" class="glass card dev-group needs" aria-labelledby="needs-title" aria-live="polite" hidden>
+              <h3 id="needs-title" class="dev-group-title">Needs you <span id="needs-count" class="dev-count"></span></h3>
+              <ul id="needs-list" class="agent-list"></ul>
+            </section>
+
+            <section class="glass card dev-group agent-sessions" aria-labelledby="sessions-title">
+              <h3 id="sessions-title" class="dev-group-title">Sessions <span id="sessions-count" class="dev-count"></span></h3>
+              <ul id="sessions-list" class="agent-list"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+
       <div class="screen dev" id="screen-dev" aria-label="Developer">
         <header class="dev-header">
           <div>
@@ -109,7 +151,8 @@
 
       <nav id="screen-dots" class="screen-dots" aria-label="Screens">
         <button type="button" class="screen-dot" data-screen="0" aria-label="Home"></button>
-        <button type="button" class="screen-dot" data-screen="1" aria-label="Pull requests"></button>
+        <button type="button" class="screen-dot" data-screen="1" aria-label="Claude"></button>
+        <button type="button" class="screen-dot" data-screen="2" aria-label="Pull requests"></button>
       </nav>
     </section>
 

@@ -19,7 +19,9 @@
     "service:uninstall": "node scripts/service.js uninstall",
     "service:status": "node scripts/service.js status",
     "service:restart": "node scripts/service.js restart",
-    "service:logs": "node scripts/service.js logs"
+    "service:logs": "node scripts/service.js logs",
+    "agent:install": "node scripts/agent-hooks.js install",
+    "agent:uninstall": "node scripts/agent-hooks.js uninstall"
   },
   "repository": {
     "type": "git",

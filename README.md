@@ -15,9 +15,13 @@ daily note, and a tray of Mac apps you can open with one tap.
 - **Today.** An "Up next" card and a Today card with a progress ring, read from
   your Obsidian daily note. Tap Today to see every task, grouped by heading.
 - **Status bar.** The time, your Mac's battery and whether the Mac is reachable.
-- **Dev screen.** Swipe left from Home to see your open pull requests and the
-  ones waiting on your review, with CI checks and review state. Tap one to
-  open it on GitHub.
+- **Claude screen.** Swipe left from Home to see your Claude Code sessions:
+  how much of your 5-hour and weekly usage is left, which session is waiting
+  for your approval, which are working, and what finished recently. A button
+  brings the Claude app forward on the Mac.
+- **Dev screen.** One more swipe shows your open pull requests and the ones
+  waiting on your review, with CI checks and review state, plus the dev
+  servers running on your Mac. Tap a pull request to open it on GitHub.
 - **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
 - **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
   style layout for a phone on its side). Dark, with large tap targets, a
@@ -33,6 +37,7 @@ daily note, and a tray of Mac apps you can open with one tap.
   `YYYY-MM-DD.md`
 - Optional: the [GitHub CLI](https://cli.github.com) (`gh`), signed in with
   `gh auth login`, for the Dev screen
+- Optional: [Claude Code](https://claude.com/claude-code), for the Claude screen
 
 ## Quick start
 
@@ -119,6 +124,30 @@ screen is showing, and the server asks GitHub at most once every 30 seconds.
 If `gh` is installed somewhere other than Homebrew's usual folders, set
 `GH_PATH` in `.env` to its full path.
 
+## The Claude screen
+
+The session list comes from `claude agents --json` and usage from Claude
+Code's `/usage` command, which is answered on the Mac without using any
+tokens. Usage is checked at most once every three minutes.
+
+To see approvals and finished tasks, add mac-dock's hooks to Claude Code once:
+
+```sh
+npm run agent:install
+```
+
+This backs up `~/.claude/settings.json`, then adds small background hooks that
+note when a session asks for approval, when a tool runs and when a task
+finishes. Your other hooks stay as they are, and running it again changes
+nothing. The hooks write to `.cache/agent/events.jsonl` and keep only the event
+name, session id, project folder name and tool name, never your prompts, tool
+inputs or Claude's messages. `npm run agent:uninstall` removes them again.
+
+The screen only shows. Approve or answer on the Mac.
+
+If `claude` is installed somewhere other than `~/.local/bin`, set
+`CLAUDE_PATH` in `.env` to its full path.
+
 ## Configuration
 
 Settings live in `.env`. See `.env.example` for all of them.
@@ -132,6 +161,7 @@ Settings live in `.env`. See `.env.example` for all of them.
 | `DAILY_FOLDER` | `01 Daily` | Folder inside the vault with the daily notes |
 | `APPS_FILE` | `apps.json` | The app allowlist |
 | `GH_PATH` | Homebrew's `gh` | Full path to the GitHub CLI, if it is somewhere else |
+| `CLAUDE_PATH` | `~/.local/bin/claude` | Full path to Claude Code, if it is somewhere else |
 
 To change the token, set a new `ACCESS_TOKEN` in `.env`, restart, and sign in
 again on the iPhone.
@@ -146,6 +176,8 @@ mac-dock is meant for your own home network.
 - The iPhone sends only an app's `id`. The server looks it up in `apps.json`
   and runs `open -a <app>` without a shell, so it cannot run anything else.
 - The daily note is read-only, and the Dev screen only reads from GitHub.
+- The Claude screen can't approve, deny or send anything to a session. Its
+  hooks run in the background, print nothing and never block Claude Code.
 - Traffic is plain HTTP on your local network. Don't expose the port to the
   internet.
 

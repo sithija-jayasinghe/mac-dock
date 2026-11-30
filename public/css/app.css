@@ -950,6 +950,154 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   color: var(--muted);
 }
 
+/* ---------- Agent screen: Claude usage, approvals, sessions ---------- */
+
+.agent { display: flex; flex-direction: column; gap: 16px; }
+
+.agent-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  color: var(--text);
+  font: 600 15px var(--font);
+  cursor: pointer;
+  transition: transform 220ms var(--spring);
+}
+
+.agent-open:active { transform: scale(0.95); }
+.agent-open .claude-glyph { width: 18px; height: 18px; }
+
+/* The screen never scrolls: it fits the phone, and a long list scrolls inside its card. */
+.agent { height: 100dvh; overflow: hidden; }
+
+.agent-grid { display: flex; flex: 1; flex-direction: column; gap: var(--gap); min-height: 0; }
+
+/* Portrait: one column in priority order (usage, approvals, sessions, finished). */
+.agent-col { display: contents; }
+.agent-usage { order: 1; flex: none; }
+.needs { order: 2; }
+.agent-sessions { order: 3; }
+.agent-finished { order: 4; min-height: 112px; }
+
+.agent .dev-group { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.agent .needs { flex: none; }
+.agent .agent-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+.agent-usage { padding: 14px 6px 16px; }
+
+.usage-rings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.usage-rings .dev-empty { grid-column: 1 / -1; }
+
+.ring {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.ring-dial { position: relative; width: 112px; height: 112px; }
+
+.ring-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track, .ring-fill { fill: none; stroke-width: 10; }
+.ring-track { stroke: rgb(255 255 255 / 0.1); }
+.ring-fill {
+  stroke: var(--claude);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 900ms var(--ease-out), stroke 300ms ease;
+}
+.ring.is-high .ring-fill { stroke: var(--warn); }
+.ring.is-full .ring-fill { stroke: var(--danger); }
+
+.ring-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: calc(50% - 20px);
+  font-family: var(--font-rounded);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-value small { font-size: 15px; font-weight: 600; color: var(--muted); }
+.ring-label { font-size: 15px; font-weight: 600; }
+.ring-reset { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.agent-list { margin: 0; padding: 0; list-style: none; }
+
+.agent-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px;
+}
+
+.agent-list li + li { box-shadow: 0 -0.5px 0 var(--hairline); }
+
+.agent-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.agent-dot.is-working { background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+.agent-dot.is-waiting { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.agent-dot.is-done { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+
+.agent-main { display: grid; gap: 2px; min-width: 0; }
+
+.agent-name {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.agent-sub {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.agent-side {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-state { font-size: 14px; font-weight: 600; color: rgb(235 235 245 / 0.85); }
+.agent-state.is-waiting { color: var(--warn); }
+.agent-long { color: var(--warn); }
+
+/* An approval waiting: the one card that should catch the eye. */
+.needs {
+  background: linear-gradient(rgb(255 214 10 / 0.12), rgb(255 214 10 / 0.04)), var(--glass);
+  box-shadow: inset 0 0 0 1px rgb(255 214 10 / 0.35);
+  animation: rise 360ms var(--ease-out) both;
+}
+
+.needs .dev-group-title { color: var(--warn); }
+.needs .dev-count { background: var(--warn); color: #000; }
+
 /* ---------- Landscape: StandBy ---------- */
 
 @media (orientation: landscape) and (max-height: 600px) {
@@ -1019,6 +1167,26 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   .dev-title { font-size: 26px; }
   .dev-groups { flex-direction: row; align-items: flex-start; }
   .dev-group { flex: 1; min-width: 0; }
+
+  .agent { gap: 10px; }
+  .agent-grid { flex-direction: row; }
+  .agent-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .agent-left { flex: 0 0 38%; }
+  .agent-right { flex: 1; min-width: 0; }
+  .agent-usage { padding: 10px 6px 12px; }
+  .usage-rings { gap: 4px; }
+  .ring { gap: 2px; }
+  .ring-dial { width: 72px; height: 72px; }
+  .ring-value { padding-top: calc(50% - 15px); font-size: 21px; }
+  .ring-value small { font-size: 12px; }
+  .ring-label { font-size: 14px; }
+  .ring-reset { font-size: 12px; }
+  .agent .agent-finished { flex: 1 1 auto; min-height: 0; }
+  .agent .dev-group { padding: 10px 6px 4px; }
+  .agent-row { padding: 8px 12px; gap: 2px 12px; }
+  .agent-name { font-size: 15px; }
+  .agent-sub, .agent-side { font-size: 12px; }
+  .agent-state { font-size: 13px; }
 
   .sheet { align-items: center; }
   .sheet-panel { max-height: 92dvh; border-radius: 28px; padding-bottom: 16px; }

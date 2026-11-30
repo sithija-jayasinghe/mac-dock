@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
+First stable release: every v1 feature is done and tested on an iPhone. App
+launcher, today's schedule, status bar, Ask Claude, home-screen app, token
+auth and the background service.
+
+### Added
+- README with setup, adding the app to the iPhone home screen, the background
+  service, choosing apps, the daily note format, configuration and security.
+
 ## [0.10.0] - 2026-11-29
 
 ### Added
@@ -112,7 +122,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.10.0...v1.0.0
 [0.10.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.7.0...v0.8.0

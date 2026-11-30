@@ -785,6 +785,71 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.running .dev-group-title { margin: 0 4px 8px; }
+
+.running-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  animation: rise 360ms var(--ease-out) both;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.run-pill.is-stopping { opacity: 0; transform: scale(0.9); }
+
+.run-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.run-project { font-weight: 600; }
+.run-port { font-variant-numeric: tabular-nums; color: rgb(235 235 245 / 0.85); }
+.run-cmd { font-size: 13px; color: var(--muted); }
+
+.run-stop {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, min-width 260ms var(--ease-out);
+}
+
+.run-stop svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* First tap arms the button; a second tap stops the server. */
+.run-stop.is-armed { min-width: 64px; background: var(--danger); color: #fff; }
+
 .dev-groups { display: flex; flex-direction: column; gap: var(--gap); }
 
 .dev-group { padding: 14px 6px 6px; }

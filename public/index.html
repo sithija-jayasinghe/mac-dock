@@ -20,9 +20,12 @@
   <div class="backdrop" aria-hidden="true"></div>
 
   <main id="app">
-    <section id="dock" class="dock" hidden>
+    <section id="dock" hidden>
       <h1 class="visually-hidden">mac-dock</h1>
 
+      <!-- Full screens that swipe sideways: Home, then Dev. -->
+      <div id="screens" class="screens">
+      <div class="screen dock" id="screen-home" aria-label="Home">
       <div class="dock-main">
         <header class="status-bar">
           <div class="clock">
@@ -72,6 +75,36 @@
           <span>Ask Claude</span>
         </a>
       </div>
+      </div>
+
+      <div class="screen dev" id="screen-dev" aria-label="Developer">
+        <header class="dev-header">
+          <div>
+            <h2 class="dev-title">Pull requests</h2>
+            <span id="dev-meta" class="dev-meta"></span>
+          </div>
+          <button id="dev-refresh" type="button" class="glass dev-refresh" aria-label="Refresh pull requests">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+          </button>
+        </header>
+
+        <div class="dev-groups">
+          <section class="glass card dev-group" aria-labelledby="pr-mine-title">
+            <h3 id="pr-mine-title" class="dev-group-title">Yours <span id="pr-mine-count" class="dev-count"></span></h3>
+            <ul id="pr-mine" class="pr-list"></ul>
+          </section>
+          <section class="glass card dev-group" aria-labelledby="pr-review-title">
+            <h3 id="pr-review-title" class="dev-group-title">Waiting on your review <span id="pr-review-count" class="dev-count"></span></h3>
+            <ul id="pr-review" class="pr-list"></ul>
+          </section>
+        </div>
+      </div>
+      </div>
+
+      <nav id="screen-dots" class="screen-dots" aria-label="Screens">
+        <button type="button" class="screen-dot" data-screen="0" aria-label="Home"></button>
+        <button type="button" class="screen-dot" data-screen="1" aria-label="Pull requests"></button>
+      </nav>
     </section>
 
     <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>

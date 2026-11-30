@@ -1,4 +1,4 @@
-// Full screens that swipe sideways (Home, Dev), with dots at the bottom.
+// Full screens that swipe sideways (Home, Claude, Dev), with dots at the bottom.
 // Other modules listen for "screenchange" to know which screen is showing.
 
 const pager = document.getElementById('screens');

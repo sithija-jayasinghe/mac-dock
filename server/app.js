@@ -4,6 +4,7 @@ import express from 'express';
 import { requireAuth, tokenLink, tokenLogin } from './auth.js';
 import { launchApp } from './lib/launcher.js';
 import { appsRouter } from './routes/apps.js';
+import { devRouter } from './routes/dev.js';
 import { scheduleRouter } from './routes/schedule.js';
 import { statusRouter } from './routes/status.js';
 
@@ -15,6 +16,8 @@ export function createApp({
   launch = launchApp,
   appIcon = async () => null,
   readBattery = async () => null,
+  readPullRequests = async () => ({ mine: [], review: [] }),
+  clock,
   readNote = async (date) => ({ date, found: false, title: null, sections: [], timeline: [], counts: { total: 0, done: 0 } }),
   now,
 }) {
@@ -45,6 +48,7 @@ export function createApp({
   api.use('/apps', appsRouter({ apps, launch, appIcon }));
   api.use('/schedule', scheduleRouter({ readNote, now }));
   api.use('/status', statusRouter({ readBattery, now }));
+  api.use('/dev', devRouter({ readPullRequests, clock }));
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
 

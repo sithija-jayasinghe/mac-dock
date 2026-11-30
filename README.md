@@ -15,6 +15,9 @@ daily note, and a tray of Mac apps you can open with one tap.
 - **Today.** An "Up next" card and a Today card with a progress ring, read from
   your Obsidian daily note. Tap Today to see every task, grouped by heading.
 - **Status bar.** The time, your Mac's battery and whether the Mac is reachable.
+- **Dev screen.** Swipe left from Home to see your open pull requests and the
+  ones waiting on your review, with CI checks and review state. Tap one to
+  open it on GitHub.
 - **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
 - **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
   style layout for a phone on its side). Dark, with large tap targets, a
@@ -28,6 +31,8 @@ daily note, and a tray of Mac apps you can open with one tap.
 - An iPhone on the same Wi-Fi network
 - Optional: an [Obsidian](https://obsidian.md) vault with daily notes named
   `YYYY-MM-DD.md`
+- Optional: the [GitHub CLI](https://cli.github.com) (`gh`), signed in with
+  `gh auth login`, for the Dev screen
 
 ## Quick start
 
@@ -103,6 +108,16 @@ the Mac's local date. It only reads; it never changes your notes.
 - The Up next card shows what is happening now, the next timed item, or the
   next open task.
 
+## The Dev screen
+
+The Dev screen asks GitHub through the `gh` command on your Mac, so it uses the
+account you signed in with there and needs no extra token. It shows open pull
+requests you wrote and open pull requests where your review is requested,
+across all your repositories. The server asks GitHub at most once a minute.
+
+If `gh` is installed somewhere other than Homebrew's usual folders, set
+`GH_PATH` in `.env` to its full path.
+
 ## Configuration
 
 Settings live in `.env`. See `.env.example` for all of them.
@@ -115,6 +130,7 @@ Settings live in `.env`. See `.env.example` for all of them.
 | `VAULT_PATH` | `~/Documents/Brain` | Your Obsidian vault |
 | `DAILY_FOLDER` | `01 Daily` | Folder inside the vault with the daily notes |
 | `APPS_FILE` | `apps.json` | The app allowlist |
+| `GH_PATH` | Homebrew's `gh` | Full path to the GitHub CLI, if it is somewhere else |
 
 To change the token, set a new `ACCESS_TOKEN` in `.env`, restart, and sign in
 again on the iPhone.
@@ -128,7 +144,7 @@ mac-dock is meant for your own home network.
   manifest and the icons are public.
 - The iPhone sends only an app's `id`. The server looks it up in `apps.json`
   and runs `open -a <app>` without a shell, so it cannot run anything else.
-- The daily note is read-only.
+- The daily note is read-only, and the Dev screen only reads from GitHub.
 - Traffic is plain HTTP on your local network. Don't expose the port to the
   internet.
 

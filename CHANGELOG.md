@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+- Dev screen: swipe left from Home to see your open pull requests and the
+  ones waiting on your review, with CI checks, review state and drafts. Tap
+  one to open it on GitHub. It refreshes every minute while showing, and has
+  a refresh button. Uses the GitHub CLI (`gh`) signed in on the Mac.
+- Home and Dev are full screens that swipe sideways, with dots at the bottom.
+- `GH_PATH` setting for a GitHub CLI outside Homebrew's usual folders.
+
 ## [1.0.0] - 2026-11-30
 
 First stable release: every v1 feature is done and tested on an iPhone. App
@@ -122,7 +132,8 @@ auth and the background service.
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.10.0...v1.0.0
 [0.10.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v0.8.0...v0.9.0

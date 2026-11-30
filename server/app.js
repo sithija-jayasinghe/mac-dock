@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { requireAuth, tokenLink, tokenLogin } from './auth.js';
 import { launchApp } from './lib/launcher.js';
+import { agentRouter } from './routes/agent.js';
 import { appsRouter } from './routes/apps.js';
 import { devRouter } from './routes/dev.js';
 import { scheduleRouter } from './routes/schedule.js';
@@ -19,6 +20,9 @@ export function createApp({
   readPullRequests = async () => ({ mine: [], review: [] }),
   listDevServers = async () => [],
   stopDevServer = async () => false,
+  listSessions = async () => [],
+  readAgentEvents = async () => ({ installed: false, events: [] }),
+  readUsage = async () => null,
   clock,
   readNote = async (date) => ({ date, found: false, title: null, sections: [], timeline: [], counts: { total: 0, done: 0 } }),
   now,
@@ -51,6 +55,7 @@ export function createApp({
   api.use('/schedule', scheduleRouter({ readNote, now }));
   api.use('/status', statusRouter({ readBattery, now }));
   api.use('/dev', devRouter({ readPullRequests, listDevServers, stopDevServer, clock }));
+  api.use('/agent', agentRouter({ listSessions, readEvents: readAgentEvents, readUsage, launch, clock }));
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
 

@@ -2,7 +2,9 @@ import { config } from './config.js';
 import { createApp } from './app.js';
 import { createIconResolver } from './lib/appIcons.js';
 import { loadApps } from './lib/apps.js';
+import { readEvents } from './lib/agentEvents.js';
 import { readBattery } from './lib/battery.js';
+import { listSessions, readUsage } from './lib/claude.js';
 import { readDailyNote } from './lib/dailyNote.js';
 import { readPullRequests } from './lib/github.js';
 import { listDevServers, stopDevServer } from './lib/ports.js';
@@ -22,6 +24,9 @@ const app = createApp({
   readPullRequests,
   listDevServers: () => listDevServers(),
   stopDevServer: (pid) => stopDevServer(pid),
+  listSessions: () => listSessions(),
+  readAgentEvents: () => readEvents(config.agentEventsFile),
+  readUsage: () => readUsage(),
 });
 
 app.listen(config.port, config.host, (err) => {

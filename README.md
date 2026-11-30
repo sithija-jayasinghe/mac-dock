@@ -1,0 +1,157 @@
+# mac-dock
+
+Turn your iPhone into a control dock for your Mac.
+
+mac-dock is a small Node.js server that runs on your Mac and serves a web app
+you add to your iPhone home screen. Put the phone on a stand next to the Mac
+and it shows the time, your Mac's battery, today's plan from your Obsidian
+daily note, and a tray of Mac apps you can open with one tap.
+
+## Features
+
+- **App launcher.** A tray of Mac apps that swipes between pages, like the
+  home screen. Tapping an app opens it on the Mac; the icon bounces like the
+  Mac Dock while it opens. Apps come only from an allowlist you control.
+- **Today.** An "Up next" card and a Today card with a progress ring, read from
+  your Obsidian daily note. Tap Today to see every task, grouped by heading.
+- **Status bar.** The time, your Mac's battery and whether the Mac is reachable.
+- **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
+- **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
+  style layout for a phone on its side). Dark, with large tap targets, a
+  background glow that follows the time of day, and a haptic tick on taps.
+- **Private by default.** Every API call needs your access token.
+- **Always on.** Optionally runs in the background, starting when you log in.
+
+## Requirements
+
+- A Mac with [Node.js](https://nodejs.org) 22 or later
+- An iPhone on the same Wi-Fi network
+- Optional: an [Obsidian](https://obsidian.md) vault with daily notes named
+  `YYYY-MM-DD.md`
+
+## Quick start
+
+```bash
+git clone https://github.com/sithija-jayasinghe/mac-dock.git
+cd mac-dock
+npm install
+npm start
+```
+
+The first start creates a random access token and saves it to `.env`. The
+terminal then prints the links to open on your iPhone.
+
+## Set it up on your iPhone
+
+1. Run `npm run link` on the Mac. It prints a sign-in link such as
+   `http://your-mac.local:4321/?token=...`.
+2. Open that link in Safari on the iPhone. It signs you in and removes the
+   token from the address bar.
+3. Tap Share, then **Add to Home Screen**.
+4. Open **Mac Dock** from the home screen. If it asks for a token, paste the
+   token that `npm run link` printed. You only need to do this once.
+
+Use the Mac's `.local` name rather than its IP address: it keeps working when
+your router gives the Mac a new IP address.
+
+## Keep it running
+
+To run mac-dock in the background, start it when you log in and restart it if
+it crashes:
+
+```bash
+npm run service:install
+```
+
+This installs a per-user LaunchAgent. It works whenever the Mac is awake.
+
+| Command | What it does |
+| --- | --- |
+| `npm run service:install` | Install and start the background service |
+| `npm run service:status` | Show whether it is running and the iPhone address |
+| `npm run service:restart` | Restart it, for example after editing `apps.json` |
+| `npm run service:logs` | Show the last lines of the log |
+| `npm run service:uninstall` | Stop it and remove it |
+
+The token is never written to the service log. Use `npm run link` to see it.
+
+## Choose your apps
+
+Edit `apps.json`. Each entry has:
+
+- `id`: a short name in lowercase letters, digits or dashes
+- `label`: the name shown under the icon
+- `app`: the application name as macOS knows it
+
+```json
+[
+  { "id": "safari", "label": "Safari", "app": "Safari" },
+  { "id": "chrome", "label": "Chrome", "app": "Google Chrome" }
+]
+```
+
+Icons come from the apps themselves. Restart the server after editing.
+
+## Your daily note
+
+mac-dock reads today's note, `<VAULT_PATH>/<DAILY_FOLDER>/YYYY-MM-DD.md`, using
+the Mac's local date. It only reads; it never changes your notes.
+
+- Tasks (`- [ ]` and `- [x]`) are grouped under their headings.
+- A time at the start of a line puts it on a timeline, for example
+  `- 09:30 Standup`, `- [ ] 14:00-15:30 Design review` or `- 7:15pm Gym`.
+- The Up next card shows what is happening now, the next timed item, or the
+  next open task.
+
+## Configuration
+
+Settings live in `.env`. See `.env.example` for all of them.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `ACCESS_TOKEN` | generated on first start | The token the iPhone signs in with |
+| `PORT` | `4321` | Port to listen on |
+| `HOST` | `0.0.0.0` | Address to listen on (all interfaces, so the iPhone can reach it) |
+| `VAULT_PATH` | `~/Documents/Brain` | Your Obsidian vault |
+| `DAILY_FOLDER` | `01 Daily` | Folder inside the vault with the daily notes |
+| `APPS_FILE` | `apps.json` | The app allowlist |
+
+To change the token, set a new `ACCESS_TOKEN` in `.env`, restart, and sign in
+again on the iPhone.
+
+## Security
+
+mac-dock is meant for your own home network.
+
+- Every `/api` request needs the access token, sent as an httpOnly cookie or a
+  bearer header. Without it the server answers 401. The page itself, the
+  manifest and the icons are public.
+- The iPhone sends only an app's `id`. The server looks it up in `apps.json`
+  and runs `open -a <app>` without a shell, so it cannot run anything else.
+- The daily note is read-only.
+- Traffic is plain HTTP on your local network. Don't expose the port to the
+  internet.
+
+## Development
+
+```bash
+npm run dev   # restarts when files change
+npm test      # runs the tests (node:test)
+```
+
+Stop the background service first (`npm run service:uninstall`), or set a
+different `PORT`, since both use the same port.
+
+The server is Express with plain HTML, CSS and JavaScript in `public/`. There
+is no framework and no build step.
+
+```
+server/   Express app, routes and helpers
+public/   The web app (HTML, CSS, JS, icons, manifest)
+scripts/  npm run link and the background service
+test/     Tests and synthetic fixtures
+```
+
+## License
+
+[MIT](LICENSE)

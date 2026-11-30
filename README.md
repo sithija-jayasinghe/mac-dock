@@ -113,7 +113,8 @@ the Mac's local date. It only reads; it never changes your notes.
 The Dev screen asks GitHub through the `gh` command on your Mac, so it uses the
 account you signed in with there and needs no extra token. It shows open pull
 requests you wrote and open pull requests where your review is requested,
-across all your repositories. The server asks GitHub at most once a minute.
+across all your repositories. It refreshes every 30 seconds while the Dev
+screen is showing, and the server asks GitHub at most once every 30 seconds.
 
 If `gh` is installed somewhere other than Homebrew's usual folders, set
 `GH_PATH` in `.env` to its full path.

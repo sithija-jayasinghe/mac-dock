@@ -1,8 +1,8 @@
 import { api, UnauthorizedError } from './api.js';
 import { currentScreen } from './screens.js';
 
-// The server caches GitHub for a minute, so polling faster gains nothing.
-const REFRESH_MS = 60_000;
+// Matches the server's 30 s cache of GitHub, so polling faster gains nothing.
+const REFRESH_MS = 30_000;
 
 const meta = document.getElementById('dev-meta');
 const refresh = document.getElementById('dev-refresh');

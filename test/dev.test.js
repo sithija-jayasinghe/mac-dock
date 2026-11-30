@@ -137,9 +137,13 @@ test('GET /api/dev/prs returns the lists and caches them', async (t) => {
   await fetch(`${url}/api/dev/prs?fresh=1`, { headers: auth });
   assert.equal(calls, 2, 'a refresh after 10 s fetches again');
 
-  time += 30_000;
+  time += 20_000;
   await fetch(`${url}/api/dev/prs`, { headers: auth });
-  assert.equal(calls, 2, 'a normal poll within 60 s uses the cache');
+  assert.equal(calls, 2, 'a normal poll within 30 s uses the cache');
+
+  time += 10_000;
+  await fetch(`${url}/api/dev/prs`, { headers: auth });
+  assert.equal(calls, 3, 'a normal poll after 30 s fetches again');
 });
 
 test('GET /api/dev/prs reports gh problems as 503', async (t) => {

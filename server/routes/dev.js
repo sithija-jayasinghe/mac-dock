@@ -12,7 +12,7 @@ export function devRouter({
   listDevServers,
   stopDevServer,
   clock = Date.now,
-  cacheMs = 60_000,
+  cacheMs = 30_000,
   freshMs = 10_000,
 }) {
   const router = express.Router();

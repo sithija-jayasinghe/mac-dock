@@ -22,6 +22,9 @@ daily note, and a tray of Mac apps you can open with one tap.
 - **Dev screen.** One more swipe shows your open pull requests and the ones
   waiting on your review, with CI checks and review state, plus the dev
   servers running on your Mac. Tap a pull request to open it on GitHub.
+- **Mac screen.** The last swipe: volume up, down and mute, Keep awake,
+  Lock and Sleep (Sleep asks for a second tap and warns you while Claude is
+  working).
 - **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
 - **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
   style layout for a phone on its side). Dark, with large tap targets, a
@@ -148,6 +151,21 @@ The screen only shows. Approve or answer on the Mac.
 If `claude` is installed somewhere other than `~/.local/bin`, set
 `CLAUDE_PATH` in `.env` to its full path.
 
+## The Mac screen
+
+- **Volume** moves in the same steps as the Mac's volume keys.
+- **Keep awake** stops the Mac from sleeping when idle, for up to two hours or
+  until you turn it off. The screen can still turn off. It stops if mac-dock
+  stops.
+- **Lock** turns the display off. It shows as Lock when your Mac asks for the
+  password as soon as the display sleeps (System Settings > Lock Screen), and
+  as Display off when it doesn't.
+- **Sleep** puts the Mac to sleep after a second tap. The phone loses the
+  connection until the Mac wakes up.
+
+Media controls (play, pause, next) aren't included: they would need macOS
+Accessibility permission for the background service.
+
 ## Configuration
 
 Settings live in `.env`. See `.env.example` for all of them.
@@ -176,6 +194,9 @@ mac-dock is meant for your own home network.
 - The iPhone sends only an app's `id`. The server looks it up in `apps.json`
   and runs `open -a <app>` without a shell, so it cannot run anything else.
 - The daily note is read-only, and the Dev screen only reads from GitHub.
+- The Mac screen runs a fixed set of commands (`osascript` for volume,
+  `pmset`, `caffeinate`). The phone sends only which control and a checked
+  number or on/off, never a command.
 - The Claude screen can't approve, deny or send anything to a session. Its
   hooks run in the background, print nothing and never block Claude Code.
 - Traffic is plain HTTP on your local network. Don't expose the port to the

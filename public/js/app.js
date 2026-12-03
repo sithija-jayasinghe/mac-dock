@@ -1,5 +1,6 @@
 import { api, signIn, UnauthorizedError } from './api.js';
 import { renderAgent, renderUsage, startAgentRefresh } from './agent.js';
+import { renderControls, startControlsRefresh } from './controls.js';
 import { renderDev, startDevRefresh } from './dev.js';
 import { startHaptics } from './haptics.js';
 import { renderLauncher } from './launcher.js';
@@ -26,11 +27,12 @@ async function boot() {
     startScreens();
     // Usage takes a couple of seconds to read on the Mac, so don't hold the rest for it.
     renderUsage().catch(() => {});
-    await Promise.all([startStatusBar(), renderSchedule(), renderLauncher(), renderAgent(), renderDev(), renderPorts()]);
+    await Promise.all([startStatusBar(), renderSchedule(), renderLauncher(), renderAgent(), renderDev(), renderPorts(), renderControls()]);
     startScheduleRefresh();
     startAgentRefresh();
     startDevRefresh();
     startPortsRefresh();
+    startControlsRefresh();
   } catch (err) {
     if (!(err instanceof UnauthorizedError)) throw err;
     show(signin);

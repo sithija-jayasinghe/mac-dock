@@ -19,6 +19,8 @@ const TAPPABLE = [
   '.pr-row',
   '.run-stop',
   '.agent-open',
+  '.ctl-button',
+  '.ctl-tile',
 ].join(',');
 
 const canVibrate = typeof navigator.vibrate === 'function';

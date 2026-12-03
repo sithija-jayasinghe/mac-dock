@@ -6,6 +6,7 @@ import { launchApp } from './lib/launcher.js';
 import { agentRouter } from './routes/agent.js';
 import { appsRouter } from './routes/apps.js';
 import { devRouter } from './routes/dev.js';
+import { macRouter } from './routes/mac.js';
 import { scheduleRouter } from './routes/schedule.js';
 import { statusRouter } from './routes/status.js';
 
@@ -23,6 +24,7 @@ export function createApp({
   listSessions = async () => [],
   readAgentEvents = async () => ({ installed: false, events: [] }),
   readUsage = async () => null,
+  mac = null,
   clock,
   readNote = async (date) => ({ date, found: false, title: null, sections: [], timeline: [], counts: { total: 0, done: 0 } }),
   now,
@@ -56,6 +58,7 @@ export function createApp({
   api.use('/status', statusRouter({ readBattery, now }));
   api.use('/dev', devRouter({ readPullRequests, listDevServers, stopDevServer, clock }));
   api.use('/agent', agentRouter({ listSessions, readEvents: readAgentEvents, readUsage, launch, clock }));
+  if (mac) api.use('/mac', macRouter({ mac, listSessions }));
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
 

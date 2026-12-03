@@ -62,8 +62,17 @@ function row({ dot, name, sub, state, stateClass, side }) {
   return li;
 }
 
+// Claude's question card arrives as a permission request for this tool.
+const QUESTION_TOOLS = new Set(['AskUserQuestion']);
+
+function waitingFor(tool) {
+  if (!tool) return 'Waiting for your approval';
+  if (QUESTION_TOOLS.has(tool)) return 'Has a question for you';
+  return `Wants to use ${tool}`;
+}
+
 function needsRow(item, now) {
-  const tool = item.tool ? `Wants to use ${item.tool}` : 'Waiting for your approval';
+  const tool = waitingFor(item.tool);
   return row({
     dot: 'is-waiting',
     name: title(item),

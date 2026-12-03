@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-03
+
+### Added
+- Mac screen, the fourth screen: volume down, up and mute in the same steps
+  as the Mac's volume keys; Keep awake (stops idle sleep for up to two
+  hours, ends if mac-dock stops); Lock, which turns the display off and shows
+  as Display off when the Mac doesn't ask for the password straight away;
+  and Sleep, which needs a second tap and warns while Claude is working.
+
+### Fixed
+- "Needs you" on the Claude screen says "Has a question for you" when
+  Claude asks a question, instead of naming its internal tool.
+
 ## [1.3.0] - 2026-11-30
 
 ### Added
@@ -161,7 +174,8 @@ auth and the background service.
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.0.0...v1.1.0

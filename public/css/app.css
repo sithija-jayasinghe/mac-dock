@@ -1098,6 +1098,112 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 .needs .dev-group-title { color: var(--warn); }
 .needs .dev-count { background: var(--warn); color: #000; }
 
+/* ---------- Mac screen: volume and power ---------- */
+
+.controls { display: flex; flex-direction: column; gap: 16px; height: 100dvh; overflow: hidden; }
+
+.controls-grid { display: flex; flex: 1; flex-direction: column; gap: var(--gap); min-height: 0; }
+
+.volume { display: grid; gap: 16px; padding: 16px 16px 18px; }
+
+.volume-head { display: flex; align-items: baseline; justify-content: space-between; }
+.volume-head .dev-group-title { margin: 0; }
+
+.volume-value {
+  font-family: var(--font-rounded);
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-value.is-muted { color: var(--muted); }
+
+.volume-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.volume-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transition: width 260ms var(--ease-out), background 200ms ease;
+}
+
+.volume.is-muted .volume-fill { background: var(--faint); }
+
+.volume-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.ctl-button {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  border: 0;
+  border-radius: calc(var(--r-card) - 10px);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 200ms var(--spring), background 160ms ease;
+}
+
+.ctl-button:active { transform: scale(0.93); background: rgb(255 255 255 / 0.14); }
+.ctl-button:disabled { opacity: 0.4; }
+
+.ctl-button svg, .ctl-tile svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#volume-mute .mute-on { display: none; }
+#volume-mute[aria-pressed="true"] { background: rgb(255 255 255 / 0.9); color: #000; }
+#volume-mute[aria-pressed="true"] .mute-on { display: inline; }
+#volume-mute[aria-pressed="true"] .mute-off { display: none; }
+
+/* Power sits at the bottom in portrait, within thumb reach. */
+.power { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: auto; }
+
+.ctl-tile {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: 4px;
+  min-height: 150px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 220ms var(--spring), background 200ms ease, box-shadow 200ms ease;
+}
+
+.ctl-tile svg { margin-bottom: 8px; }
+.ctl-tile:active { transform: scale(0.95); }
+.ctl-tile:disabled { opacity: 0.5; }
+.ctl-label { align-self: end; font-size: 16px; font-weight: 600; }
+.ctl-sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.ctl-tile[aria-pressed="true"] {
+  background: linear-gradient(rgb(255 214 10 / 0.2), rgb(255 214 10 / 0.06)), var(--glass);
+  box-shadow: inset 0 0 0 1px rgb(255 214 10 / 0.4);
+}
+
+.ctl-tile[aria-pressed="true"] svg, .ctl-tile[aria-pressed="true"] .ctl-sub { color: var(--warn); }
+
+/* Sleep needs a second tap; armed, it turns red. */
+.ctl-danger.is-armed { background: var(--danger); box-shadow: none; }
+.ctl-danger.is-armed .ctl-sub { color: rgb(255 255 255 / 0.85); }
+
 /* ---------- Landscape: StandBy ---------- */
 
 @media (orientation: landscape) and (max-height: 600px) {
@@ -1167,6 +1273,12 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   .dev-title { font-size: 26px; }
   .dev-groups { flex-direction: row; align-items: flex-start; }
   .dev-group { flex: 1; min-width: 0; }
+
+  .controls { gap: 10px; }
+  .controls-grid { flex-direction: row; }
+  .volume { flex: 1; align-content: center; }
+  .power { flex: 1.2; margin-top: 0; }
+  .ctl-tile { min-height: 0; }
 
   .agent { gap: 10px; }
   .agent-grid { flex-direction: row; }

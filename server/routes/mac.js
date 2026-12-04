@@ -1,14 +1,48 @@
 import express from 'express';
 
 /**
- * GET  /api/mac          volume, keep-awake state, whether Lock really locks, Claude sessions working
+ * GET  /api/mac          volume, mic, shortcuts, keep-awake state, whether Lock really locks,
+ *                        and how many Claude sessions are working
  * POST /api/mac/volume   { level } | { step: 1 | -1 } | { muted }  -> the new volume
+ * POST /api/mac/mic      { muted }                                 -> the new mic state
+ * POST /api/mac/shortcuts/:id/run   runs a shortcut from shortcuts.json, by id
  * POST /api/mac/awake    { on }                                    -> the keep-awake state
  * POST /api/mac/lock     turns the display off (locks when the Mac asks for the password at once)
  * POST /api/mac/sleep    answers first, then puts the Mac to sleep
  */
-export function macRouter({ mac, listSessions, sleepDelayMs = 1_000 }) {
+export function macRouter({ mac, listSessions, shortcuts = [], clock = Date.now, sleepDelayMs = 1_000, installedMs = 60_000 }) {
   const router = express.Router();
+  const byId = new Map(shortcuts.map((s) => [s.id, s]));
+
+  // Which shortcuts exist in the Shortcuts app, checked at most once a minute.
+  let installed = null;
+  async function installedNames({ fresh = false } = {}) {
+    if (fresh || !installed || clock() - installed.at >= installedMs) {
+      try {
+        installed = { at: clock(), names: await mac.installedShortcuts() };
+      } catch (err) {
+        console.error('listing shortcuts failed:', err.message);
+        return installed?.names ?? null;
+      }
+    }
+    return installed.names;
+  }
+
+  async function shortcutList() {
+    if (!shortcuts.length) return [];
+    const names = await installedNames();
+    // When the list can't be read, assume they exist and let a run report the problem.
+    return shortcuts.map((s) => ({ id: s.id, label: s.label, name: s.shortcut, ready: names ? names.has(s.shortcut) : true }));
+  }
+
+  async function mic() {
+    try {
+      return await mac.mic.status();
+    } catch (err) {
+      console.error('reading the mic failed:', err.message);
+      return null;
+    }
+  }
 
   async function volume() {
     try {
@@ -29,8 +63,8 @@ export function macRouter({ mac, listSessions, sleepDelayMs = 1_000 }) {
 
   router.get('/', async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    const [vol, locks, busy] = await Promise.all([volume(), mac.locksImmediately(), working()]);
-    res.json({ volume: vol, awake: mac.keepAwake.status(), locks, claudeWorking: busy });
+    const [vol, micState, list, locks, busy] = await Promise.all([volume(), mic(), shortcutList(), mac.locksImmediately(), working()]);
+    res.json({ volume: vol, mic: micState, shortcuts: list, awake: mac.keepAwake.status(), locks, claudeWorking: busy });
   });
 
   router.post('/volume', async (req, res) => {
@@ -51,6 +85,38 @@ export function macRouter({ mac, listSessions, sleepDelayMs = 1_000 }) {
     } catch (err) {
       console.error('changing the volume failed:', err.message);
       res.status(500).json({ error: 'volume_failed' });
+    }
+  });
+
+  router.post('/mic', async (req, res) => {
+    const muted = req.body?.muted;
+    if (typeof muted !== 'boolean') return res.status(400).json({ error: 'bad_mic' });
+    try {
+      const state = await mac.mic.set(muted);
+      if (!state) return res.status(409).json({ error: 'no_mic' });
+      res.json({ mic: state });
+    } catch (err) {
+      console.error('changing the mic failed:', err.message);
+      res.status(500).json({ error: 'mic_failed' });
+    }
+  });
+
+  router.post('/shortcuts/:id/run', async (req, res) => {
+    const entry = byId.get(req.params.id);
+    if (!entry) return res.status(404).json({ error: 'unknown_shortcut' });
+    // Check again before refusing, in case the shortcut was made in the last minute. A missing
+    // shortcut is never started: it fails fast now, but there is nothing to run.
+    let names = await installedNames();
+    if (names && !names.has(entry.shortcut)) names = await installedNames({ fresh: true });
+    if (names && !names.has(entry.shortcut)) return res.status(404).json({ error: 'shortcut_missing' });
+    try {
+      await mac.runShortcut(entry.shortcut);
+      res.json({ ok: true, id: entry.id });
+    } catch (err) {
+      const message = String(err.stderr || err.message);
+      console.error(`shortcut "${entry.shortcut}" failed:`, message.trim());
+      const missing = /couldn.t find shortcut/i.test(message);
+      res.status(missing ? 404 : 502).json({ error: missing ? 'shortcut_missing' : 'shortcut_failed' });
     }
   });
 

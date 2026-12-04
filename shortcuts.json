@@ -1,0 +1,4 @@
+[
+  { "id": "dark-mode", "label": "Dark mode", "shortcut": "Dark Mode" },
+  { "id": "focus", "label": "Do Not Disturb", "shortcut": "Do Not Disturb" }
+]

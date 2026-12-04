@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { runCommand } from './run.js';
 
 // The background service has no shell PATH, so look where Claude Code installs itself.
 const CLAUDE_PATHS = [
@@ -22,31 +22,6 @@ export class ClaudeError extends Error {
   }
 }
 
-/** Runs a command with stdin closed (Claude Code waits for stdin otherwise). */
-export function runCommand(file, args, { timeout = 10_000, cwd = os.homedir() } = {}) {
-  return new Promise((resolve, reject) => {
-    let child;
-    try {
-      child = spawn(file, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
-    } catch (err) {
-      return reject(err);
-    }
-    let stdout = '';
-    let stderr = '';
-    const timer = setTimeout(() => child.kill('SIGTERM'), timeout);
-    child.stdout.on('data', (c) => (stdout += c));
-    child.stderr.on('data', (c) => (stderr += c));
-    child.on('error', (err) => {
-      clearTimeout(timer);
-      reject(err);
-    });
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      if (code === 0) resolve({ stdout, stderr });
-      else reject(Object.assign(new Error(stderr.trim() || `exit ${code}`), { code, stdout, stderr }));
-    });
-  });
-}
 
 // "/Users/me/projects/atlas" -> "atlas"; a Claude worktree names its repo:
 // "/Users/me/projects/atlas/.claude/worktrees/brave-fox" -> "atlas".

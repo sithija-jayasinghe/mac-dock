@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-04
+
+### Added
+- Microphone tile on the Mac screen: one tap mutes the Mac's microphone
+  (input volume to 0) and turns red; another tap puts the level back.
+- Shortcuts card on the Mac screen: buttons that run Apple Shortcuts listed
+  by id in `shortcuts.json`, such as Dark mode and Do Not Disturb. Shortcuts
+  that don't exist on the Mac show dimmed and are never started.
+- `SHORTCUTS_FILE` setting for a shortcuts list somewhere else.
+
+### Changed
+- The Mac screen's power tiles are a 2×2 grid: Microphone, Keep awake, Lock
+  and Sleep.
+
+### Fixed
+- Commands that read from stdin (`claude`, `shortcuts`) now always run with it
+  closed, so they can't wait forever.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added
@@ -174,7 +192,8 @@ auth and the background service.
 - Sign-in by link (`?token=...` sets the cookie and strips the token from the URL)
   or by pasting the token on the sign-in screen.
 
-[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sithija-jayasinghe/mac-dock/compare/v1.1.0...v1.2.0

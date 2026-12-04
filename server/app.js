@@ -26,6 +26,7 @@ export function createApp({
   readUsage = async () => null,
   mac = null,
   shortcuts = [],
+  readHealth,
   clock,
   readNote = async (date) => ({ date, found: false, title: null, sections: [], timeline: [], counts: { total: 0, done: 0 } }),
   now,
@@ -59,7 +60,7 @@ export function createApp({
   api.use('/status', statusRouter({ readBattery, now }));
   api.use('/dev', devRouter({ readPullRequests, listDevServers, stopDevServer, clock }));
   api.use('/agent', agentRouter({ listSessions, readEvents: readAgentEvents, readUsage, launch, clock }));
-  if (mac) api.use('/mac', macRouter({ mac, listSessions, shortcuts, clock }));
+  if (mac) api.use('/mac', macRouter({ mac, listSessions, readHealth, shortcuts, clock }));
   api.use((req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
 

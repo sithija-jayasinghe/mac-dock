@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createApp } from '../server/app.js';
-import { createKeepAwake, locksImmediately, parseVolume, setMuted, setVolume, steppedLevel } from '../server/lib/mac.js';
+import { createKeepAwake, createMic, locksImmediately, parseMic, parseVolume, setMuted, setVolume, steppedLevel } from '../server/lib/mac.js';
+import { parseShortcuts, runShortcut } from '../server/lib/shortcuts.js';
 import { listen, TEST_TOKEN } from './helpers.js';
 
 const auth = { authorization: `Bearer ${TEST_TOKEN}`, 'content-type': 'application/json' };
@@ -13,6 +14,47 @@ test('parseVolume reads level and mute, and null when there is no software volum
   assert.deepEqual(parseVolume('output volume:81, input volume:27, alert volume:100, output muted:false'), { level: 81, muted: false });
   assert.deepEqual(parseVolume('output volume:0, input volume:27, alert volume:100, output muted:true'), { level: 0, muted: true });
   assert.equal(parseVolume('output volume:missing value, input volume:missing value, alert volume:100, output muted:missing value'), null);
+});
+
+test('parseMic reads the input volume; 0 counts as muted', () => {
+  assert.deepEqual(parseMic('output volume:81, input volume:27, alert volume:100, output muted:false'), { level: 27, muted: false });
+  assert.deepEqual(parseMic('output volume:81, input volume:0, alert volume:100, output muted:false'), { level: 0, muted: true });
+  assert.equal(parseMic('output volume:81, input volume:missing value, alert volume:100'), null);
+});
+
+test('createMic mutes to 0 and unmutes back to the level it had', async () => {
+  let level = 27;
+  const sets = [];
+  const mic = createMic({ read: async () => ({ level, muted: level === 0 }), setLevel: async (l) => { sets.push(l); level = l; } });
+  assert.deepEqual(await mic.set(true), { level: 0, muted: true });
+  assert.deepEqual(await mic.set(true), { level: 0, muted: true }, 'muting twice keeps the saved level');
+  assert.deepEqual(await mic.set(false), { level: 27, muted: false });
+  assert.deepEqual(sets, [0, 0, 27]);
+  await assert.rejects(mic.set('yes'), TypeError);
+});
+
+test('createMic unmutes to 70 when it never saw the mic on', async () => {
+  let level = 0;
+  const mic = createMic({ read: async () => ({ level, muted: level === 0 }), setLevel: async (l) => { level = l; } });
+  assert.deepEqual(await mic.set(false), { level: 70, muted: false });
+});
+
+test('parseShortcuts validates ids and names', () => {
+  assert.deepEqual(parseShortcuts([{ id: 'dark-mode', shortcut: ' Dark Mode ' }, { id: 'focus', label: 'Focus', shortcut: 'Do Not Disturb' }]), [
+    { id: 'dark-mode', label: 'Dark Mode', shortcut: 'Dark Mode' },
+    { id: 'focus', label: 'Focus', shortcut: 'Do Not Disturb' },
+  ]);
+  assert.throws(() => parseShortcuts({}), /must be an array/);
+  assert.throws(() => parseShortcuts([{ id: 'Bad Id', shortcut: 'x' }]), /"id"/);
+  assert.throws(() => parseShortcuts([{ id: 'a', shortcut: 'x' }, { id: 'a', shortcut: 'y' }]), /duplicate/);
+  assert.throws(() => parseShortcuts([{ id: 'a', shortcut: '--help' }]), /"shortcut"/);
+  assert.throws(() => parseShortcuts([{ id: 'a', shortcut: '' }]), /"shortcut"/);
+});
+
+test('runShortcut passes the name after "--"', async () => {
+  const calls = [];
+  await runShortcut('Dark Mode', { exec: async (file, args) => calls.push([file, args]) });
+  assert.deepEqual(calls, [['shortcuts', ['run', '--', 'Dark Mode']]]);
 });
 
 test('steppedLevel moves in sixteenths like the volume keys and stays in range', () => {
@@ -78,11 +120,22 @@ test('keep awake turns itself off when caffeinate ends', () => {
 
 // ---------- /api/mac ----------
 
-function fakeMac() {
+function fakeMac({ installed = ['Dark Mode'] } = {}) {
   const log = [];
   let volume = { level: 50, muted: false };
+  let mic = { level: 30, muted: false };
   return {
     log,
+    mic: {
+      status: async () => mic,
+      set: async (muted) => {
+        log.push(['mic', muted]);
+        mic = { level: muted ? 0 : 30, muted };
+        return mic;
+      },
+    },
+    installedShortcuts: async () => new Set(installed),
+    runShortcut: async (name) => log.push(['shortcut', name]),
     readVolume: async () => volume,
     setVolume: async (level) => {
       log.push(['volume', level]);
@@ -111,7 +164,7 @@ const post = (url, body) => fetch(url, { method: 'POST', headers: auth, body: bo
 test('/api/mac needs the token for every control', async (t) => {
   const mac = fakeMac();
   const url = await start(t, { mac });
-  for (const path of ['volume', 'awake', 'lock', 'sleep']) {
+  for (const path of ['volume', 'mic', 'awake', 'lock', 'sleep', 'shortcuts/dark-mode/run']) {
     assert.equal((await fetch(`${url}/api/mac/${path}`, { method: 'POST' })).status, 401, path);
   }
   assert.equal((await fetch(`${url}/api/mac`)).status, 401);
@@ -124,7 +177,14 @@ test('/api/mac reports volume, keep awake, lock and working Claude sessions', as
     listSessions: async () => [{ status: 'working' }, { status: 'idle' }],
   });
   const body = await (await fetch(`${url}/api/mac`, { headers: auth })).json();
-  assert.deepEqual(body, { volume: { level: 50, muted: false }, awake: { on: false, until: null }, locks: true, claudeWorking: 1 });
+  assert.deepEqual(body, {
+    volume: { level: 50, muted: false },
+    mic: { level: 30, muted: false },
+    shortcuts: [],
+    awake: { on: false, until: null },
+    locks: true,
+    claudeWorking: 1,
+  });
 });
 
 test('/api/mac/volume steps, sets and mutes, and rejects anything else', async (t) => {
@@ -160,4 +220,60 @@ test('/api/mac/sleep answers before the Mac sleeps', async (t) => {
   assert.deepEqual(mac.log, [], 'not asleep yet when the phone gets its answer');
   await new Promise((r) => setTimeout(r, 1_200));
   assert.deepEqual(mac.log, [['sleep']]);
+});
+
+const SHORTCUTS = parseShortcuts([
+  { id: 'dark-mode', label: 'Dark mode', shortcut: 'Dark Mode' },
+  { id: 'focus', label: 'Do Not Disturb', shortcut: 'Do Not Disturb' },
+]);
+
+test('/api/mac/mic mutes and unmutes', async (t) => {
+  const mac = fakeMac();
+  const url = await start(t, { mac });
+  assert.deepEqual(await (await post(`${url}/api/mac/mic`, { muted: true })).json(), { mic: { level: 0, muted: true } });
+  assert.equal((await post(`${url}/api/mac/mic`, { muted: 'yes' })).status, 400);
+  assert.deepEqual(mac.log, [['mic', true]]);
+});
+
+test('/api/mac lists shortcuts and marks the ones missing from the Shortcuts app', async (t) => {
+  const url = await start(t, { mac: fakeMac(), shortcuts: SHORTCUTS });
+  const body = await (await fetch(`${url}/api/mac`, { headers: auth })).json();
+  assert.deepEqual(body.shortcuts, [
+    { id: 'dark-mode', label: 'Dark mode', name: 'Dark Mode', ready: true },
+    { id: 'focus', label: 'Do Not Disturb', name: 'Do Not Disturb', ready: false },
+  ]);
+});
+
+test('/api/mac/shortcuts runs only listed shortcuts that exist', async (t) => {
+  const mac = fakeMac();
+  const url = await start(t, { mac, shortcuts: SHORTCUTS });
+  assert.deepEqual(await (await post(`${url}/api/mac/shortcuts/dark-mode/run`)).json(), { ok: true, id: 'dark-mode' });
+  const missing = await post(`${url}/api/mac/shortcuts/focus/run`);
+  assert.equal(missing.status, 404);
+  assert.deepEqual(await missing.json(), { error: 'shortcut_missing' });
+  assert.equal((await post(`${url}/api/mac/shortcuts/Dark%20Mode/run`)).status, 404, 'a name is not an id');
+  assert.deepEqual(mac.log, [['shortcut', 'Dark Mode']]);
+});
+
+test('/api/mac/shortcuts checks the Shortcuts app again before refusing', async (t) => {
+  let now = 0;
+  const installed = new Set();
+  const mac = fakeMac();
+  mac.installedShortcuts = async () => new Set(installed);
+  const url = await start(t, { mac, shortcuts: SHORTCUTS, clock: () => now });
+  await fetch(`${url}/api/mac`, { headers: auth });
+  installed.add('Do Not Disturb'); // made on the Mac a moment later
+  now += 5_000;
+  assert.equal((await post(`${url}/api/mac/shortcuts/focus/run`)).status, 200);
+});
+
+test('/api/mac/shortcuts reports a shortcut that fails', async (t) => {
+  const mac = fakeMac();
+  mac.runShortcut = async () => {
+    throw Object.assign(new Error('Command failed'), { stderr: 'Error: The shortcut stopped' });
+  };
+  const url = await start(t, { mac, shortcuts: SHORTCUTS });
+  const res = await post(`${url}/api/mac/shortcuts/dark-mode/run`);
+  assert.equal(res.status, 502);
+  assert.deepEqual(await res.json(), { error: 'shortcut_failed' });
 });

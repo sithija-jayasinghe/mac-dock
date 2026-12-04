@@ -6,6 +6,7 @@ import { readEvents } from './lib/agentEvents.js';
 import { readBattery } from './lib/battery.js';
 import { listSessions, readUsage } from './lib/claude.js';
 import * as macControls from './lib/mac.js';
+import { installedShortcuts, loadShortcuts, runShortcut } from './lib/shortcuts.js';
 import { readDailyNote } from './lib/dailyNote.js';
 import { readPullRequests } from './lib/github.js';
 import { listDevServers, stopDevServer } from './lib/ports.js';
@@ -17,7 +18,14 @@ const apps = loadApps(config.appsFile);
 const appIcon = createIconResolver({ cacheDir: config.iconCacheDir });
 const readNote = (date) => readDailyNote({ vaultPath: config.vaultPath, folder: config.dailyFolder, date });
 // Default arguments (the real commands) are used, so the module's functions can be passed as they are.
-const mac = { ...macControls, keepAwake: macControls.createKeepAwake() };
+const mac = {
+  ...macControls,
+  keepAwake: macControls.createKeepAwake(),
+  mic: macControls.createMic(),
+  installedShortcuts: () => installedShortcuts(),
+  runShortcut: (name) => runShortcut(name),
+};
+const shortcuts = loadShortcuts(config.shortcutsFile);
 const app = createApp({
   token,
   apps,
@@ -31,6 +39,7 @@ const app = createApp({
   readAgentEvents: () => readEvents(config.agentEventsFile),
   readUsage: () => readUsage(),
   mac,
+  shortcuts,
 });
 
 app.listen(config.port, config.host, (err) => {

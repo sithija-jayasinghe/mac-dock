@@ -21,6 +21,7 @@ const TAPPABLE = [
   '.agent-open',
   '.ctl-button',
   '.ctl-tile',
+  '.shortcut',
 ].join(',');
 
 const canVibrate = typeof navigator.vibrate === 'function';

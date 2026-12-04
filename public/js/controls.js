@@ -19,8 +19,14 @@ const lockLabel = document.getElementById('lock-label');
 const lockSub = document.getElementById('lock-sub');
 const sleep = document.getElementById('sleep');
 const sleepSub = document.getElementById('sleep-sub');
+const micButton = document.getElementById('mic');
+const micState = document.getElementById('mic-state');
+const shortcutsCard = document.getElementById('shortcuts');
+const shortcutList = document.getElementById('shortcut-list');
 
-let state = { volume: null, awake: { on: false, until: null }, locks: true, claudeWorking: 0 };
+const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2L4 13.5h6.5L9.5 22 20 9.5h-6.5z"/></svg>';
+
+let state = { volume: null, mic: null, awake: { on: false, until: null }, locks: true, claudeWorking: 0 };
 
 function timeOf(iso) {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -42,6 +48,55 @@ function showVolume(volume) {
   volumeFill.style.width = `${volume.level}%`;
   mute.setAttribute('aria-pressed', String(volume.muted));
   mute.setAttribute('aria-label', volume.muted ? 'Unmute' : 'Mute');
+}
+
+function showMic(mic) {
+  state.mic = mic;
+  micButton.disabled = !mic;
+  const muted = Boolean(mic?.muted);
+  micButton.setAttribute('aria-pressed', String(muted));
+  micState.textContent = !mic ? 'Not available' : muted ? 'Muted' : 'On';
+  micButton.setAttribute('aria-label', muted ? 'Unmute the microphone' : 'Mute the microphone');
+}
+
+let lastShortcuts = '';
+function showShortcuts(list) {
+  shortcutsCard.hidden = list.length === 0;
+  // Don't redraw while one is running, or its spinner would disappear.
+  const json = JSON.stringify(list);
+  if (json === lastShortcuts || shortcutList.querySelector('.is-running')) return;
+  lastShortcuts = json;
+  shortcutList.replaceChildren(
+    ...list.map((item) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `shortcut${item.ready ? '' : ' is-missing'}`;
+      button.innerHTML = BOLT;
+      button.append(document.createTextNode(item.label));
+      button.setAttribute('aria-label', item.ready ? `Run ${item.label}` : `${item.label}: no shortcut named "${item.name}" on the Mac`);
+      button.addEventListener('click', () => runShortcut(button, item).catch(() => {}));
+      return button;
+    }),
+  );
+}
+
+async function runShortcut(button, item) {
+  // Ask the Mac anyway: the shortcut may have been made since the last refresh.
+  if (button.classList.contains('is-running')) return;
+  button.classList.add('is-running');
+  try {
+    await post(`/mac/shortcuts/${encodeURIComponent(item.id)}/run`);
+    toast(`Ran ${item.label}`);
+    lastShortcuts = '';
+    renderControls().catch(() => {});
+  } catch (err) {
+    if (err instanceof UnauthorizedError) throw err;
+    toast(err.body?.error === 'shortcut_missing' ? `No shortcut named "${item.name}" on the Mac` : `${item.label} didn't finish`, {
+      error: true,
+    });
+  } finally {
+    button.classList.remove('is-running');
+  }
 }
 
 function showAwake(value) {
@@ -67,10 +122,13 @@ export async function renderControls() {
   } catch (err) {
     if (err instanceof UnauthorizedError) throw err;
     showVolume(null);
+    showMic(null);
     meta.textContent = "Couldn't reach the Mac.";
     return;
   }
   showVolume(data.volume);
+  showMic(data.mic);
+  showShortcuts(data.shortcuts ?? []);
   showAwake(data.awake);
   showRest(data);
 }
@@ -86,6 +144,16 @@ async function changeVolume(body) {
   } catch (err) {
     if (err instanceof UnauthorizedError) throw err;
     toast("Couldn't change the volume", { error: true });
+  }
+}
+
+async function onMic() {
+  try {
+    const { mic } = await post('/mac/mic', { muted: !state.mic?.muted });
+    showMic(mic);
+  } catch (err) {
+    if (err instanceof UnauthorizedError) throw err;
+    toast("Couldn't change the microphone", { error: true });
   }
 }
 
@@ -148,6 +216,7 @@ export function startControlsRefresh() {
   down.addEventListener('click', safe(() => changeVolume({ step: -1 })));
   up.addEventListener('click', safe(() => changeVolume({ step: 1 })));
   mute.addEventListener('click', safe(() => changeVolume({ muted: !state.volume?.muted })));
+  micButton.addEventListener('click', safe(onMic));
   awake.addEventListener('click', safe(onAwake));
   lock.addEventListener('click', safe(onLock));
   sleep.addEventListener('click', safe(onSleep));

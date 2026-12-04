@@ -176,7 +176,18 @@
             </div>
           </section>
 
+          <!-- Hidden until shortcuts.json lists a shortcut. -->
+          <section id="shortcuts" class="glass card shortcuts" aria-labelledby="shortcuts-title" hidden>
+            <h3 id="shortcuts-title" class="dev-group-title">Shortcuts</h3>
+            <div id="shortcut-list" class="shortcut-list"></div>
+          </section>
+
           <section class="power" aria-label="Power">
+            <button id="mic" type="button" class="glass ctl-tile ctl-mic" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="mic-slash" d="M4 4l16 16"/></svg>
+              <span class="ctl-label">Microphone</span>
+              <span id="mic-state" class="ctl-sub">On</span>
+            </button>
             <button id="awake" type="button" class="glass ctl-tile" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h10v5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path d="M16 10.5h1.5a2 2 0 0 1 0 4H16M9 3.5c0 1.5 1.5 1.5 1.5 3M12.5 3.5c0 1.5 1.5 1.5 1.5 3"/></svg>
               <span class="ctl-label">Keep awake</span>

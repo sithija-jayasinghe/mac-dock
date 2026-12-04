@@ -1170,14 +1170,14 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 #volume-mute[aria-pressed="true"] .mute-off { display: none; }
 
 /* Power sits at the bottom in portrait, within thumb reach. */
-.power { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: auto; }
+.power { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); margin-top: auto; }
 
 .ctl-tile {
   display: grid;
   grid-template-rows: auto 1fr auto;
   justify-items: start;
   gap: 4px;
-  min-height: 150px;
+  min-height: 112px;
   padding: 16px;
   border-radius: var(--r-card);
   color: var(--text);
@@ -1199,6 +1199,49 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 }
 
 .ctl-tile[aria-pressed="true"] svg, .ctl-tile[aria-pressed="true"] .ctl-sub { color: var(--warn); }
+
+/* A muted mic shows red, so it's obvious at a glance during a call. */
+.ctl-mic .mic-slash { display: none; }
+.ctl-mic[aria-pressed="true"] {
+  background: linear-gradient(rgb(255 69 58 / 0.22), rgb(255 69 58 / 0.08)), var(--glass);
+  box-shadow: inset 0 0 0 1px rgb(255 69 58 / 0.45);
+}
+.ctl-mic[aria-pressed="true"] svg, .ctl-mic[aria-pressed="true"] .ctl-sub { color: var(--danger); }
+.ctl-mic[aria-pressed="true"] .mic-slash { display: inline; }
+
+.shortcuts { display: flex; flex-direction: column; min-height: 0; padding: 14px 12px 12px; }
+.shortcuts .dev-group-title { margin: 0 4px 10px; }
+
+.shortcut-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+  font: 600 15px var(--font);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 200ms var(--spring), background 160ms ease, opacity 160ms ease;
+}
+
+.shortcut svg { width: 16px; height: 16px; fill: var(--warn); }
+.shortcut:active { transform: scale(0.94); background: rgb(255 255 255 / 0.14); }
+.shortcut.is-running svg { animation: pulse 0.9s ease-in-out infinite; }
+.shortcut.is-missing { opacity: 0.45; }
+.shortcut.is-missing svg { fill: var(--faint); }
 
 /* Sleep needs a second tap; armed, it turns red. */
 .ctl-danger.is-armed { background: var(--danger); box-shadow: none; }
@@ -1275,10 +1318,24 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   .dev-group { flex: 1; min-width: 0; }
 
   .controls { gap: 10px; }
-  .controls-grid { flex-direction: row; }
-  .volume { flex: 1; align-content: center; }
-  .power { flex: 1.2; margin-top: 0; }
-  .ctl-tile { min-height: 0; }
+  /* Landscape: volume and shortcuts on the left, the four power tiles on the right. */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "volume power" "shortcuts power";
+  }
+  .volume { grid-area: volume; padding: 12px 14px 14px; gap: 10px; }
+  .volume-value { font-size: 26px; }
+  .ctl-button { min-height: 52px; }
+  .shortcuts { grid-area: shortcuts; padding: 10px 10px 10px; }
+  .shortcut { min-height: 40px; font-size: 14px; }
+  .power { grid-area: power; margin-top: 0; }
+  /* No shortcuts: volume takes the whole left side. */
+  .controls-grid:has(#shortcuts[hidden]) { grid-template-areas: "volume power" "volume power"; }
+  .controls-grid:has(#shortcuts[hidden]) .volume { align-content: center; }
+  .ctl-tile { min-height: 0; padding: 12px 14px; }
+  .ctl-tile svg { margin-bottom: 0; }
 
   .agent { gap: 10px; }
   .agent-grid { flex-direction: row; }

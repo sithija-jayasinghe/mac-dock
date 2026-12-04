@@ -22,9 +22,9 @@ daily note, and a tray of Mac apps you can open with one tap.
 - **Dev screen.** One more swipe shows your open pull requests and the ones
   waiting on your review, with CI checks and review state, plus the dev
   servers running on your Mac. Tap a pull request to open it on GitHub.
-- **Mac screen.** The last swipe: volume up, down and mute, Keep awake,
-  Lock and Sleep (Sleep asks for a second tap and warns you while Claude is
-  working).
+- **Mac screen.** The last swipe: volume up, down and mute, a microphone
+  mute for calls, buttons that run your Apple Shortcuts, Keep awake, Lock and
+  Sleep (Sleep asks for a second tap and warns you while Claude is working).
 - **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
 - **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
   style layout for a phone on its side). Dark, with large tap targets, a
@@ -154,6 +154,8 @@ If `claude` is installed somewhere other than `~/.local/bin`, set
 ## The Mac screen
 
 - **Volume** moves in the same steps as the Mac's volume keys.
+- **Microphone** mutes the Mac's microphone by turning its input volume to 0,
+  and unmuting puts the level back. The tile turns red while muted.
 - **Keep awake** stops the Mac from sleeping when idle, for up to two hours or
   until you turn it off. The screen can still turn off. It stops if mac-dock
   stops.
@@ -162,6 +164,32 @@ If `claude` is installed somewhere other than `~/.local/bin`, set
   as Display off when it doesn't.
 - **Sleep** puts the Mac to sleep after a second tap. The phone loses the
   connection until the Mac wakes up.
+
+### Shortcuts
+
+Buttons that run shortcuts from the Shortcuts app on your Mac, so one tap can
+turn on a Focus, switch dark mode or start your own routine. List them in
+`shortcuts.json`:
+
+```json
+[
+  { "id": "dark-mode", "label": "Dark mode", "shortcut": "Dark Mode" },
+  { "id": "focus", "label": "Do Not Disturb", "shortcut": "Do Not Disturb" }
+]
+```
+
+- `id`: lowercase letters, digits and dashes. The phone sends only this.
+- `label`: the button text.
+- `shortcut`: the shortcut's exact name in the Shortcuts app.
+
+To make the two above in the Shortcuts app on the Mac: a shortcut named
+**Dark Mode** with the action *Set Appearance* (Toggle Light/Dark), and one
+named **Do Not Disturb** with the action *Set Focus* (Toggle Do Not Disturb).
+
+A button for a shortcut that doesn't exist yet shows dimmed. Restart mac-dock
+after changing `shortcuts.json` (`npm run service:restart`). Shortcuts that
+ask a question or wait for input on the Mac don't work from the phone; they
+stop after 30 seconds.
 
 Media controls (play, pause, next) aren't included: they would need macOS
 Accessibility permission for the background service.
@@ -178,6 +206,7 @@ Settings live in `.env`. See `.env.example` for all of them.
 | `VAULT_PATH` | `~/Documents/Brain` | Your Obsidian vault |
 | `DAILY_FOLDER` | `01 Daily` | Folder inside the vault with the daily notes |
 | `APPS_FILE` | `apps.json` | The app allowlist |
+| `SHORTCUTS_FILE` | `shortcuts.json` | The shortcuts the Mac screen can run |
 | `GH_PATH` | Homebrew's `gh` | Full path to the GitHub CLI, if it is somewhere else |
 | `CLAUDE_PATH` | `~/.local/bin/claude` | Full path to Claude Code, if it is somewhere else |
 
@@ -194,8 +223,9 @@ mac-dock is meant for your own home network.
 - The iPhone sends only an app's `id`. The server looks it up in `apps.json`
   and runs `open -a <app>` without a shell, so it cannot run anything else.
 - The daily note is read-only, and the Dev screen only reads from GitHub.
-- The Mac screen runs a fixed set of commands (`osascript` for volume,
-  `pmset`, `caffeinate`). The phone sends only which control and a checked
+- The Mac screen runs a fixed set of commands (`osascript` for volume and the
+  microphone, `pmset`, `caffeinate`, and `shortcuts run` for names listed in
+  `shortcuts.json`). The phone sends only which control and a checked
   number or on/off, never a command.
 - The Claude screen can't approve, deny or send anything to a session. Its
   hooks run in the background, print nothing and never block Claude Code.

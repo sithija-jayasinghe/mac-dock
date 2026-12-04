@@ -1104,7 +1104,10 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 
 .controls-grid { display: flex; flex: 1; flex-direction: column; gap: var(--gap); min-height: 0; }
 
-.volume { display: grid; gap: 16px; padding: 16px 16px 18px; }
+/* Portrait: one column (volume, shortcuts, health, power). Landscape splits it in two. */
+.controls-col { display: contents; }
+
+.volume { display: grid; gap: 12px; padding: 14px 16px 16px; }
 
 .volume-head { display: flex; align-items: baseline; justify-content: space-between; }
 .volume-head .dev-group-title { margin: 0; }
@@ -1141,7 +1144,7 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 .ctl-button {
   display: grid;
   place-items: center;
-  min-height: 72px;
+  min-height: 60px;
   border: 0;
   border-radius: calc(var(--r-card) - 10px);
   background: rgb(255 255 255 / 0.08);
@@ -1169,15 +1172,26 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 #volume-mute[aria-pressed="true"] .mute-on { display: inline; }
 #volume-mute[aria-pressed="true"] .mute-off { display: none; }
 
-/* Power sits at the bottom in portrait, within thumb reach. */
-.power { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); margin-top: auto; }
+/* Power sits at the bottom in portrait, within thumb reach. Its two rows share
+   whatever height is left, so the screen never needs to scroll. */
+.power {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  min-height: 0;
+  margin-top: auto;
+}
 
 .ctl-tile {
   display: grid;
   grid-template-rows: auto 1fr auto;
   justify-items: start;
   gap: 4px;
-  min-height: 112px;
+  min-height: 0;
+  max-height: 112px;
+  overflow: hidden;
   padding: 16px;
   border-radius: var(--r-card);
   color: var(--text);
@@ -1209,8 +1223,10 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 .ctl-mic[aria-pressed="true"] svg, .ctl-mic[aria-pressed="true"] .ctl-sub { color: var(--danger); }
 .ctl-mic[aria-pressed="true"] .mic-slash { display: inline; }
 
-.shortcuts { display: flex; flex-direction: column; min-height: 0; padding: 14px 12px 12px; }
-.shortcuts .dev-group-title { margin: 0 4px 10px; }
+.shortcuts { display: flex; flex: none; flex-direction: column; min-height: 0; padding: 14px 12px 12px; }
+.shortcuts-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 10px; }
+.shortcuts-head .dev-group-title { margin: 0; }
+.shortcuts-note { font-size: 13px; color: var(--muted); }
 
 .shortcut-list {
   display: flex;
@@ -1243,9 +1259,72 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 .shortcut.is-missing { opacity: 0.45; }
 .shortcut.is-missing svg { fill: var(--faint); }
 
+/* Health: four small gauges in a row. */
+.health { padding: 14px 14px 14px; }
+.health-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.health-head .dev-group-title { margin: 0; }
+.health-uptime { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.health-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+.stat { display: grid; gap: 4px; min-width: 0; }
+.stat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); text-transform: uppercase; }
+.stat-value {
+  font-family: var(--font-rounded);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stat-value small { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.stat-bar { height: 5px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 0.1); }
+.stat-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ok);
+  transition: width 500ms var(--ease-out), background 300ms ease;
+}
+.stat.is-high .stat-bar span { background: var(--warn); }
+.stat.is-full .stat-bar span { background: var(--danger); }
+.stat.is-high .stat-value { color: var(--warn); }
+.stat.is-full .stat-value { color: var(--danger); }
+
+.stat-sub {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Sleep needs a second tap; armed, it turns red. */
 .ctl-danger.is-armed { background: var(--danger); box-shadow: none; }
 .ctl-danger.is-armed .ctl-sub { color: rgb(255 255 255 / 0.85); }
+
+/* Short portrait screens (iPhone SE size): compact Mac screen tiles, icon beside the text. */
+@media (orientation: portrait) and (max-height: 760px) {
+  .controls { gap: 10px; }
+  .controls-grid { gap: 10px; }
+  .volume { gap: 10px; padding: 12px 14px 14px; }
+  .volume-value { font-size: 26px; }
+  .ctl-button { min-height: 44px; }
+  .health { padding: 10px 14px 12px; }
+  .health-head { margin-bottom: 6px; }
+  .stat-value { font-size: 18px; }
+  .ctl-tile {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 12px;
+    row-gap: 0;
+    padding: 8px 14px;
+  }
+  .ctl-tile svg { grid-row: 1 / 3; align-self: center; margin-bottom: 0; }
+  .ctl-sub { grid-column: 2; }
+}
 
 /* ---------- Landscape: StandBy ---------- */
 
@@ -1318,24 +1397,34 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   .dev-group { flex: 1; min-width: 0; }
 
   .controls { gap: 10px; }
-  /* Landscape: volume and shortcuts on the left, the four power tiles on the right. */
-  .controls-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "volume power" "shortcuts power";
-  }
-  .volume { grid-area: volume; padding: 12px 14px 14px; gap: 10px; }
+  /* Landscape: volume and shortcuts on the left; health and the four power tiles on the right.
+     Each column flexes to the screen's height, so nothing has a fixed size to overflow. */
+  .controls-grid { flex-direction: row; }
+  .controls-col { display: flex; flex: 1; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; }
+  .controls-right { flex: 1.1; }
+  .volume { flex: 1 1 auto; min-height: 0; align-content: center; padding: 12px 14px 14px; gap: 10px; }
   .volume-value { font-size: 26px; }
-  .ctl-button { min-height: 52px; }
-  .shortcuts { grid-area: shortcuts; padding: 10px 10px 10px; }
+  .ctl-button { min-height: 44px; }
+  .shortcuts { flex: none; padding: 10px; }
+  .shortcuts-head { margin-bottom: 8px; }
   .shortcut { min-height: 40px; font-size: 14px; }
-  .power { grid-area: power; margin-top: 0; }
-  /* No shortcuts: volume takes the whole left side. */
-  .controls-grid:has(#shortcuts[hidden]) { grid-template-areas: "volume power" "volume power"; }
-  .controls-grid:has(#shortcuts[hidden]) .volume { align-content: center; }
-  .ctl-tile { min-height: 0; padding: 12px 14px; }
-  .ctl-tile svg { margin-bottom: 0; }
+  .health { flex: none; padding: 10px 14px 12px; }
+  .health-head { margin-bottom: 6px; }
+  .stat-value { font-size: 18px; }
+  .power { flex: 1 1 auto; margin-top: 0; }
+  /* Short tiles: icon beside the text. */
+  .ctl-tile {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 12px;
+    row-gap: 0;
+    max-height: none;
+    padding: 8px 14px;
+  }
+  .ctl-tile svg { grid-row: 1 / 3; align-self: center; margin-bottom: 0; }
+  .ctl-label { align-self: end; }
+  .ctl-sub { grid-column: 2; }
 
   .agent { gap: 10px; }
   .agent-grid { flex-direction: row; }

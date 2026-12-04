@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-04
+
+### Added
+- Health card on the Mac screen: CPU, memory, startup disk and battery as
+  small bars, with battery cycles and condition, and how long the Mac has
+  been up. A part the Mac can't read is left out.
+- `GET /api/mac/health` for the same readings.
+
+### Changed
+- The Mac screen fits the phone without scrolling: parts stretch or shrink
+  to the space there is, and short screens get compact power tiles.
+- The shortcuts card hugs its buttons and says when its shortcuts aren't set
+  up on the Mac yet.
+
 ## [1.5.0] - 2026-12-04
 
 ### Added

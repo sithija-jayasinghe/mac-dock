@@ -3,6 +3,7 @@ import express from 'express';
 /**
  * GET  /api/mac          volume, mic, shortcuts, keep-awake state, whether Lock really locks,
  *                        and how many Claude sessions are working
+ * GET  /api/mac/health   CPU, memory, disk, battery health and uptime
  * POST /api/mac/volume   { level } | { step: 1 | -1 } | { muted }  -> the new volume
  * POST /api/mac/mic      { muted }                                 -> the new mic state
  * POST /api/mac/shortcuts/:id/run   runs a shortcut from shortcuts.json, by id
@@ -10,7 +11,7 @@ import express from 'express';
  * POST /api/mac/lock     turns the display off (locks when the Mac asks for the password at once)
  * POST /api/mac/sleep    answers first, then puts the Mac to sleep
  */
-export function macRouter({ mac, listSessions, shortcuts = [], clock = Date.now, sleepDelayMs = 1_000, installedMs = 60_000 }) {
+export function macRouter({ mac, listSessions, readHealth = async () => null, shortcuts = [], clock = Date.now, sleepDelayMs = 1_000, installedMs = 60_000 }) {
   const router = express.Router();
   const byId = new Map(shortcuts.map((s) => [s.id, s]));
 
@@ -65,6 +66,16 @@ export function macRouter({ mac, listSessions, shortcuts = [], clock = Date.now,
     res.set('Cache-Control', 'no-store');
     const [vol, micState, list, locks, busy] = await Promise.all([volume(), mic(), shortcutList(), mac.locksImmediately(), working()]);
     res.json({ volume: vol, mic: micState, shortcuts: list, awake: mac.keepAwake.status(), locks, claudeWorking: busy });
+  });
+
+  router.get('/health', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      res.json(await readHealth());
+    } catch (err) {
+      console.error('reading Mac health failed:', err.message);
+      res.status(503).json({ error: 'health_failed' });
+    }
   });
 
   router.post('/volume', async (req, res) => {

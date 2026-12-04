@@ -7,6 +7,7 @@ import { readBattery } from './lib/battery.js';
 import { listSessions, readUsage } from './lib/claude.js';
 import * as macControls from './lib/mac.js';
 import { installedShortcuts, loadShortcuts, runShortcut } from './lib/shortcuts.js';
+import { createHealth } from './lib/health.js';
 import { readDailyNote } from './lib/dailyNote.js';
 import { readPullRequests } from './lib/github.js';
 import { listDevServers, stopDevServer } from './lib/ports.js';
@@ -26,6 +27,7 @@ const mac = {
   runShortcut: (name) => runShortcut(name),
 };
 const shortcuts = loadShortcuts(config.shortcutsFile);
+const readHealth = createHealth({ battery: readBattery });
 const app = createApp({
   token,
   apps,
@@ -40,6 +42,7 @@ const app = createApp({
   readUsage: () => readUsage(),
   mac,
   shortcuts,
+  readHealth,
 });
 
 app.listen(config.port, config.host, (err) => {

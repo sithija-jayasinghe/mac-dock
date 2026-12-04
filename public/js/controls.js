@@ -23,6 +23,10 @@ const micButton = document.getElementById('mic');
 const micState = document.getElementById('mic-state');
 const shortcutsCard = document.getElementById('shortcuts');
 const shortcutList = document.getElementById('shortcut-list');
+const shortcutsNote = document.getElementById('shortcuts-note');
+
+const healthStats = document.getElementById('health-stats');
+const healthUptime = document.getElementById('health-uptime');
 
 const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2L4 13.5h6.5L9.5 22 20 9.5h-6.5z"/></svg>';
 
@@ -62,6 +66,8 @@ function showMic(mic) {
 let lastShortcuts = '';
 function showShortcuts(list) {
   shortcutsCard.hidden = list.length === 0;
+  const missing = list.filter((item) => !item.ready).length;
+  shortcutsNote.textContent = !missing ? '' : missing === list.length ? 'Not set up on the Mac' : `${missing} not set up`;
   // Don't redraw while one is running, or its spinner would disappear.
   const json = JSON.stringify(list);
   if (json === lastShortcuts || shortcutList.querySelector('.is-running')) return;
@@ -210,6 +216,101 @@ async function onAwake() {
   }
 }
 
+// 46_565_965_824 -> "47 GB"
+function gigabytes(bytes) {
+  const gb = bytes / 1e9;
+  return gb >= 100 ? `${Math.round(gb)} GB` : `${gb.toFixed(gb >= 10 ? 0 : 1)} GB`;
+}
+
+function uptime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (days) return `Up ${days} d ${hours % 24} h`;
+  if (hours) return `Up ${hours} h ${minutes % 60} min`;
+  return `Up ${minutes} min`;
+}
+
+function stat({ label, value, unit, percent, sub, high = 80, full = 95, low = false, title }) {
+  const node = document.createElement('div');
+  node.className = 'stat';
+  if (percent !== null && percent !== undefined) {
+    // Battery is a worry when low; everything else when high.
+    const level = low ? 100 - percent : percent;
+    node.classList.toggle('is-high', level >= high && level < full);
+    node.classList.toggle('is-full', level >= full);
+  }
+  const labelEl = document.createElement('span');
+  labelEl.className = 'stat-label';
+  labelEl.textContent = label;
+  const valueEl = document.createElement('span');
+  valueEl.className = 'stat-value';
+  valueEl.textContent = value ?? '–';
+  if (value !== null && unit) {
+    const small = document.createElement('small');
+    small.textContent = unit;
+    valueEl.append(small);
+  }
+  const bar = document.createElement('span');
+  bar.className = 'stat-bar';
+  const fill = document.createElement('span');
+  fill.style.width = `${percent ?? 0}%`;
+  bar.append(fill);
+  const subEl = document.createElement('span');
+  subEl.className = 'stat-sub';
+  subEl.textContent = sub ?? '';
+  node.append(labelEl, valueEl, bar, subEl);
+  node.setAttribute('role', 'img');
+  node.setAttribute('aria-label', title);
+  return node;
+}
+
+export async function renderHealth() {
+  let h;
+  try {
+    h = await api('/mac/health');
+  } catch (err) {
+    if (err instanceof UnauthorizedError) throw err;
+    healthUptime.textContent = '';
+    healthStats.replaceChildren();
+    return;
+  }
+  healthUptime.textContent = Number.isFinite(h.uptimeSeconds) ? uptime(h.uptimeSeconds) : '';
+  const b = h.battery;
+  // Short enough for a quarter of a phone: charging, else health; cycles go in the label.
+  const batterySub = !b ? 'No battery' : b.charging ? 'Charging' : b.maxCapacity ? `${b.maxCapacity}% health` : '';
+  const batteryDetail = b
+    ? [b.charging ? 'charging' : '', b.maxCapacity ? `${b.maxCapacity}% maximum capacity` : '', Number.isFinite(b.cycles) ? `${b.cycles} cycles` : '', b.condition ? `condition ${b.condition}` : '']
+        .filter(Boolean)
+        .join(', ')
+    : '';
+  healthStats.replaceChildren(
+    stat({ label: 'CPU', value: h.cpu === null ? null : String(h.cpu), unit: '%', percent: h.cpu, sub: 'in use', title: `CPU ${h.cpu ?? 'unknown'}% in use` }),
+    stat({ label: 'Memory', value: h.memory === null ? null : String(h.memory), unit: '%', percent: h.memory, sub: 'in use', title: `Memory ${h.memory ?? 'unknown'}% in use` }),
+    stat({
+      label: 'Disk',
+      value: h.disk ? gigabytes(h.disk.freeBytes).replace(' GB', '') : null,
+      unit: ' GB',
+      percent: h.disk?.percent ?? null,
+      sub: h.disk ? `free of ${gigabytes(h.disk.totalBytes).replace(' GB', '')}` : '',
+      high: 85,
+      full: 95,
+      title: h.disk ? `Disk: ${gigabytes(h.disk.freeBytes)} free of ${gigabytes(h.disk.totalBytes)}` : 'Disk unknown',
+    }),
+    stat({
+      label: 'Battery',
+      value: b ? String(b.percent) : null,
+      unit: '%',
+      percent: b?.percent ?? null,
+      sub: batterySub,
+      high: 80,
+      full: 90,
+      low: true,
+      title: b ? `Battery ${b.percent}%: ${batteryDetail}` : 'No battery',
+    }),
+  );
+}
+
 let timer;
 export function startControlsRefresh() {
   const safe = (fn) => () => fn().catch(() => {});
@@ -222,7 +323,10 @@ export function startControlsRefresh() {
   sleep.addEventListener('click', safe(onSleep));
 
   const tick = () => {
-    if (document.visibilityState === 'visible' && currentScreen() === 'screen-mac') renderControls().catch(() => {});
+    if (document.visibilityState === 'visible' && currentScreen() === 'screen-mac') {
+      renderControls().catch(() => {});
+      renderHealth().catch(() => {});
+    }
   };
   clearInterval(timer);
   timer = setInterval(tick, REFRESH_MS);

@@ -23,8 +23,8 @@ daily note, and a tray of Mac apps you can open with one tap.
   waiting on your review, with CI checks and review state, plus the dev
   servers running on your Mac. Tap a pull request to open it on GitHub.
 - **Mac screen.** The last swipe: volume up, down and mute, a microphone
-  mute for calls, buttons that run your Apple Shortcuts, Keep awake, Lock and
-  Sleep (Sleep asks for a second tap and warns you while Claude is working).
+  mute for calls, buttons that run your Apple Shortcuts, a health card (CPU,
+  memory, disk, battery and uptime), Keep awake, Lock and Sleep (Sleep asks for a second tap and warns you while Claude is working).
 - **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
 - **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
   style layout for a phone on its side). Dark, with large tap targets, a
@@ -156,6 +156,10 @@ If `claude` is installed somewhere other than `~/.local/bin`, set
 - **Volume** moves in the same steps as the Mac's volume keys.
 - **Microphone** mutes the Mac's microphone by turning its input volume to 0,
   and unmuting puts the level back. The tile turns red while muted.
+- **Health** shows CPU and memory in use, free disk space, the battery level
+  and its maximum capacity, and how long the Mac has been up. Bars turn amber, then red, when
+  CPU, memory or disk run high or the battery runs low. It refreshes every 10
+  seconds while the screen is showing.
 - **Keep awake** stops the Mac from sleeping when idle, for up to two hours or
   until you turn it off. The screen can still turn off. It stops if mac-dock
   stops.
@@ -224,8 +228,8 @@ mac-dock is meant for your own home network.
   and runs `open -a <app>` without a shell, so it cannot run anything else.
 - The daily note is read-only, and the Dev screen only reads from GitHub.
 - The Mac screen runs a fixed set of commands (`osascript` for volume and the
-  microphone, `pmset`, `caffeinate`, and `shortcuts run` for names listed in
-  `shortcuts.json`). The phone sends only which control and a checked
+  microphone, `pmset`, `caffeinate`, `memory_pressure`, `system_profiler`, and
+  `shortcuts run` for names listed in `shortcuts.json`). The phone sends only which control and a checked
   number or on/off, never a command.
 - The Claude screen can't approve, deny or send anything to a session. Its
   hooks run in the background, print nothing and never block Claude Code.

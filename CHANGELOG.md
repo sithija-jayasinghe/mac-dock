@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-06
+
+### Added
+- Approve Claude Code from the phone: when you've been away from the Mac for
+  30 seconds, a session's permission request shows on the Claude screen with
+  what it wants to run and Deny / Allow buttons (Allow takes two taps). It
+  answers that one request as it is; unanswered after 5 minutes, or when you
+  touch the Mac, it goes back to the terminal.
+- `npm run agent:install` adds the approve hook next to the existing ones.
+
+### Changed
+- The Claude screen is no longer show-only; see the Security section of the
+  README for what the phone can and can't do.
+
 ## [1.7.0] - 2026-12-06
 
 ### Added

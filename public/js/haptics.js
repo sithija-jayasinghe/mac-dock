@@ -22,6 +22,7 @@ const TAPPABLE = [
   '.ctl-button',
   '.ctl-tile',
   '.shortcut',
+  '.night-toggle',
 ].join(',');
 
 const canVibrate = typeof navigator.vibrate === 'function';

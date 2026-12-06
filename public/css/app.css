@@ -263,6 +263,34 @@ button { font: inherit; color: inherit; }
 .connection-offline { color: var(--danger); }
 .connection-offline .connection-dot { background: var(--danger); }
 
+.night-toggle {
+  position: relative;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+/* A bigger tap area than the pill itself. */
+.night-toggle::before { content: ""; position: absolute; inset: -8px -6px; }
+.night-toggle[aria-pressed="true"] { color: #ff6b5a; background: rgb(255 69 58 / 0.16); }
+
+/* ---------- Night mode ---------- */
+
+/* Multiplying by deep red turns white into dim red and leaves black black. */
+.night-filter {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: rgb(150 12 0);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+:root.night .night-filter { opacity: 1; }
+:root.night { --glow-1: rgb(255 40 20 / 0.10); --glow-2: rgb(255 40 20 / 0.06); --glow-3: rgb(255 40 20 / 0.04); }
+
+.awake-video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: 0; top: 0; }
+
 /* ---------- Up next ---------- */
 
 .up-next { display: flex; flex-direction: column; gap: 2px; }

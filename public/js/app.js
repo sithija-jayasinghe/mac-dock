@@ -3,6 +3,7 @@ import { renderAgent, renderUsage, startAgentRefresh } from './agent.js';
 import { renderControls, startControlsRefresh } from './controls.js';
 import { renderDev, startDevRefresh } from './dev.js';
 import { startHaptics } from './haptics.js';
+import { startNightMode } from './night.js';
 import { renderLauncher } from './launcher.js';
 import { renderPorts, startPortsRefresh } from './ports.js';
 import { renderSchedule, startScheduleRefresh } from './schedule.js';
@@ -52,4 +53,5 @@ form.addEventListener('submit', async (event) => {
 });
 
 startHaptics();
+startNightMode();
 boot();

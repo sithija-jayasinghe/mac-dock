@@ -41,6 +41,9 @@
               <span class="connection-dot" aria-hidden="true"></span>
               <span class="connection-text">Connecting</span>
             </span>
+            <button id="night" class="pill night-toggle" type="button" aria-pressed="false" aria-label="Night mode off">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11Z"/></svg>
+            </button>
           </div>
         </header>
 
@@ -250,6 +253,7 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div class="night-filter" aria-hidden="true"></div>
 
     <section id="signin" class="signin" hidden>
       <h1>Sign in</h1>

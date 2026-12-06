@@ -255,3 +255,12 @@ test('/api/agent/open launches only the Claude app', async (t) => {
   assert.equal(res.status, 204);
   assert.deepEqual(launched, ['Claude']);
 });
+
+test('addHooks adds one blocking approve hook on PermissionRequest', () => {
+  const next = addHooks({}, CMD);
+  const approve = next.hooks.PermissionRequest.flatMap((g) => g.hooks).filter((h) => h.command === `${CMD} approve`);
+  assert.equal(approve.length, 1);
+  assert.equal(approve[0].async, undefined);
+  assert.ok(approve[0].timeout > 300);
+  assert.equal(Object.values(next.hooks).flat().flatMap((g) => g.hooks).filter((h) => h.command.endsWith(' approve')).length, 1);
+});

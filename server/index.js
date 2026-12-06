@@ -8,6 +8,7 @@ import { listSessions, readUsage } from './lib/claude.js';
 import * as macControls from './lib/mac.js';
 import { installedShortcuts, loadShortcuts, runShortcut } from './lib/shortcuts.js';
 import { createHealth } from './lib/health.js';
+import { createApprovals } from './lib/approvals.js';
 import { readDailyNote } from './lib/dailyNote.js';
 import { readPullRequests } from './lib/github.js';
 import { listDevServers, stopDevServer } from './lib/ports.js';
@@ -40,6 +41,7 @@ const app = createApp({
   listSessions: () => listSessions(),
   readAgentEvents: () => readEvents(config.agentEventsFile),
   readUsage: () => readUsage(),
+  approvals: createApprovals(),
   mac,
   shortcuts,
   readHealth,

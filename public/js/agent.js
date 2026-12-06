@@ -71,9 +71,67 @@ function waitingFor(tool) {
   return `Wants to use ${tool}`;
 }
 
+// Allow needs a second tap within this time, so a stray tap can't run a command.
+const ARM_MS = 4_000;
+let armed = null; // { id, timer }
+let answering = false;
+
+function disarm() {
+  if (armed) clearTimeout(armed.timer);
+  armed = null;
+}
+
+async function answer(id, decision) {
+  disarm();
+  answering = true;
+  try {
+    await api(`/agent/approvals/${encodeURIComponent(id)}`, { method: 'POST', body: JSON.stringify({ decision }) });
+    toast(decision === 'allow' ? 'Allowed' : 'Denied');
+  } catch (err) {
+    if (err instanceof UnauthorizedError) throw err;
+    toast(err.status === 410 ? 'Already answered or back on the Mac' : "Couldn't reach the Mac");
+  } finally {
+    answering = false;
+    renderAgent().catch(() => {});
+  }
+}
+
+function approvalBlock(approval, now) {
+  const box = el('div', 'approval');
+  if (approval.detail) box.append(el('code', 'approval-detail', approval.detail));
+  const actions = el('div', 'approval-actions');
+  const deny = el('button', 'approval-btn is-deny', 'Deny');
+  deny.type = 'button';
+  const allow = el('button', 'approval-btn is-allow', 'Allow');
+  allow.type = 'button';
+  const isArmed = armed?.id === approval.id;
+  allow.classList.toggle('is-armed', isArmed);
+  if (isArmed) allow.textContent = 'Tap again to allow';
+  deny.addEventListener('click', () => answer(approval.id, 'deny'));
+  allow.addEventListener('click', () => {
+    if (armed?.id === approval.id) return answer(approval.id, 'allow');
+    disarm();
+    armed = {
+      id: approval.id,
+      // Redraw rather than touch this button: a refresh may have replaced it.
+      timer: setTimeout(() => {
+        disarm();
+        renderAgent().catch(() => {});
+      }, ARM_MS),
+    };
+    allow.classList.add('is-armed');
+    allow.textContent = 'Tap again to allow';
+  });
+  actions.append(deny, allow);
+  box.append(actions);
+  const left = Date.parse(approval.expiresAt) - now;
+  box.append(el('span', 'approval-note', `Goes back to the Mac in ${duration(left)}`));
+  return box;
+}
+
 function needsRow(item, now) {
   const tool = waitingFor(item.tool);
-  return row({
+  const li = row({
     dot: 'is-waiting',
     name: title(item),
     sub: [subtitle(item), tool].filter(Boolean).join(' · '),
@@ -81,6 +139,11 @@ function needsRow(item, now) {
     stateClass: 'is-waiting',
     side: [],
   });
+  if (item.approval) {
+    li.classList.add('has-approval');
+    li.append(approvalBlock(item.approval, now));
+  }
+  return li;
 }
 
 const STATES = { working: 'Working', waiting: 'Waiting on you', idle: 'Idle' };
@@ -131,7 +194,11 @@ export async function renderAgent() {
 
   needs.section.hidden = data.needsYou.length === 0;
   needs.count.textContent = data.needsYou.length > 1 ? String(data.needsYou.length) : '';
-  needs.list.replaceChildren(...data.needsYou.map((n) => needsRow(n, now)));
+  // Don't redraw under a finger mid-tap or while an answer is on its way.
+  if (!answering && !needs.list.matches(':active')) {
+    needs.list.replaceChildren(...data.needsYou.map((n) => needsRow(n, now)));
+  }
+  if (armed && !data.needsYou.some((n) => n.approval?.id === armed.id)) disarm();
 
   if (!data.sessions) {
     sessions.count.textContent = '';

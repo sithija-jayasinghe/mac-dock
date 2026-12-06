@@ -41,7 +41,13 @@ export function removeHooks(settings) {
   return next;
 }
 
-/** Returns new settings with one async mac-dock hook per event. Running it twice changes nothing. */
+// A little longer than the server holds a request (5 min) and the hook waits.
+export const APPROVE_TIMEOUT_S = 330;
+
+/**
+ * Returns new settings with one async mac-dock hook per event, plus the approve
+ * hook on PermissionRequest. Running it twice changes nothing.
+ */
 export function addHooks(settings, command) {
   const next = removeHooks(settings);
   next.hooks ??= {};
@@ -50,6 +56,9 @@ export function addHooks(settings, command) {
     // async: Claude Code doesn't wait for it, so the dock can never slow a session down.
     next.hooks[event].push({ hooks: [{ type: 'command', command, async: true, timeout: 10 }] });
   }
+  // Not async: Claude Code waits for the phone's answer. It answers at once while
+  // you're at the Mac, so the terminal asks as usual then.
+  next.hooks.PermissionRequest.push({ hooks: [{ type: 'command', command: `${command} approve`, timeout: APPROVE_TIMEOUT_S }] });
   return next;
 }
 

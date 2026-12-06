@@ -1126,6 +1126,43 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 .needs .dev-group-title { color: var(--warn); }
 .needs .dev-count { background: var(--warn); color: #000; }
 
+/* A request the phone can answer: what it wants to run, then Deny and Allow. */
+.approval { grid-column: 1 / -1; display: grid; gap: 8px; margin-top: 6px; min-width: 0; }
+
+.approval-detail {
+  display: block;
+  /* The whole command is here; a long one scrolls inside the box, never the page. */
+  max-height: calc(3 * 1.35em + 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.35);
+  font: 500 13px/1.35 ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.approval-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+
+.approval-btn {
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--text);
+  font: 600 16px var(--font-rounded);
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out), background 160ms;
+}
+.approval-btn:active { transform: scale(0.97); }
+.approval-btn.is-deny { color: var(--danger); }
+.approval-btn.is-allow { background: rgb(48 209 88 / 0.2); color: var(--ok); }
+.approval-btn.is-allow.is-armed { background: var(--ok); color: #000; }
+
+.approval-note { font-size: 12px; color: var(--muted); text-align: center; }
+
 /* ---------- Mac screen: volume and power ---------- */
 
 .controls { display: flex; flex-direction: column; gap: 16px; height: 100dvh; overflow: hidden; }

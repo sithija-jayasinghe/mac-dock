@@ -26,6 +26,9 @@ daily note, and a tray of Mac apps you can open with one tap.
   mute for calls, buttons that run your Apple Shortcuts, a health card (CPU,
   memory, disk, battery and uptime), Keep awake, Lock and Sleep (Sleep asks for a second tap and warns you while Claude is working).
 - **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
+- **Night mode.** From 21:00 to 07:00 the dock turns a dim red and keeps the
+  phone's screen on, for a phone on its charger by the bed. The moon button
+  next to the battery turns it on or off until the next 21:00 or 07:00.
 - **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
   style layout for a phone on its side). Dark, with large tap targets, a
   background glow that follows the time of day, and a haptic tick on taps.
@@ -197,6 +200,19 @@ stop after 30 seconds.
 
 Media controls (play, pause, next) aren't included: they would need macOS
 Accessibility permission for the background service.
+
+## Night mode
+
+Between 21:00 and 07:00 a deep red tint covers every screen, and the phone's
+screen stays on. Tap the moon button in the status bar to switch it on or off
+now; your choice holds until the next 21:00 or 07:00, then the schedule takes
+over again. The choice is kept on the phone.
+
+The Screen Wake Lock API needs HTTPS, which mac-dock doesn't use on your
+network, so on the iPhone the screen is kept on by a tiny silent video that
+plays on a loop while night mode is on. In Low Power Mode it waits for your
+next tap to start. If the phone still locks, set *Settings → Display &
+Brightness → Auto-Lock* to Never while it's on the charger.
 
 ## Configuration
 

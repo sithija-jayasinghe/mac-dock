@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-06
+
+### Added
+- Night mode: from 21:00 to 07:00 a dim red tint covers every screen and
+  the phone's screen stays on, for a phone on its charger by the bed.
+- Moon button in the status bar that turns night mode on or off until the
+  next 21:00 or 07:00.
+
 ## [1.6.0] - 2026-12-04
 
 ### Added

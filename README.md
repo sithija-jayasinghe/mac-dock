@@ -17,8 +17,9 @@ daily note, and a tray of Mac apps you can open with one tap.
 - **Status bar.** The time, your Mac's battery and whether the Mac is reachable.
 - **Claude screen.** Swipe left from Home to see your Claude Code sessions:
   how much of your 5-hour and weekly usage is left, which session is waiting
-  for your approval, which are working, and what finished recently. A button
-  brings the Claude app forward on the Mac.
+  for your approval, which are working, and what finished recently. When
+  you're away from the Mac, allow or deny a session's request from the phone.
+  A button brings the Claude app forward on the Mac.
 - **Dev screen.** One more swipe shows your open pull requests and the ones
   waiting on your review, with CI checks and review state, plus the dev
   servers running on your Mac. Tap a pull request to open it on GitHub.
@@ -144,12 +145,37 @@ npm run agent:install
 
 This backs up `~/.claude/settings.json`, then adds small background hooks that
 note when a session asks for approval, when a tool runs and when a task
-finishes. Your other hooks stay as they are, and running it again changes
-nothing. The hooks write to `.cache/agent/events.jsonl` and keep only the event
-name, session id, project folder name and tool name, never your prompts, tool
-inputs or Claude's messages. `npm run agent:uninstall` removes them again.
+finishes, plus the approve hook described below. Your other hooks stay as they
+are, and running it again changes nothing. The background hooks write to
+`.cache/agent/events.jsonl` and keep only the event name, session id, project
+folder name and tool name, never your prompts, tool inputs or Claude's
+messages. `npm run agent:uninstall` removes them all again. Run
+`npm run agent:install` again after updating mac-dock to add new hooks.
 
-The screen only shows. Approve or answer on the Mac.
+### Approving from the phone
+
+When a session asks for permission and you haven't touched the Mac's keyboard
+or mouse for 30 seconds, the request waits for the phone instead of the
+terminal. Its "Needs you" row shows what it wants to run (the command, file,
+address or search) with **Deny** and **Allow**. Allow needs a second tap.
+
+- Allow and Deny answer that one request, as it is. The phone can't change the
+  request, choose "always allow" or add permission rules.
+- If you don't answer within 5 minutes, or you touch the Mac, the request goes
+  back to the terminal and Claude Code asks there as usual.
+- While you're using the Mac, the hook answers at once and the terminal asks as
+  usual. If you're watching Claude work without touching the Mac, the terminal
+  prompt may only appear after the phone, a touch of the keyboard or mouse, or
+  5 minutes.
+- Only requests the phone can show in full are sent to it: commands up to
+  1,000 characters, file paths, web addresses and searches. Edits show the
+  file's path, not the change itself. Other tools (such as MCP tools) stay in
+  the terminal.
+- If mac-dock isn't running, the hook does nothing.
+- Questions (`AskUserQuestion`) and plan approvals stay in the terminal; the
+  phone shows them without buttons.
+- The command or file path is kept in mac-dock's memory only while it waits,
+  never on disk or in the log.
 
 If `claude` is installed somewhere other than `~/.local/bin`, set
 `CLAUDE_PATH` in `.env` to its full path.
@@ -247,8 +273,14 @@ mac-dock is meant for your own home network.
   microphone, `pmset`, `caffeinate`, `memory_pressure`, `system_profiler`, and
   `shortcuts run` for names listed in `shortcuts.json`). The phone sends only which control and a checked
   number or on/off, never a command.
-- The Claude screen can't approve, deny or send anything to a session. Its
-  hooks run in the background, print nothing and never block Claude Code.
+- The Claude screen can only allow or deny one waiting permission request, as
+  it is, and only while you're away from the Mac. Only the hook on the Mac
+  itself can put a request up for approval (requests from other devices are
+  refused), and the hook never allows anything on its own: without an answer
+  from the phone, the terminal asks. Anyone with your token can approve, so
+  keep the token private. A Claude session already allowed to run any command
+  could read `.env` and approve itself, so don't rely on approvals to contain
+  a session you've given free rein.
 - Traffic is plain HTTP on your local network. Don't expose the port to the
   internet.
 

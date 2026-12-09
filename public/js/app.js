@@ -1,5 +1,6 @@
 import { api, signIn, UnauthorizedError } from './api.js';
 import { renderAgent, renderUsage, startAgentRefresh } from './agent.js';
+import { startCapture } from './capture.js';
 import { renderControls, startControlsRefresh } from './controls.js';
 import { renderDev, startDevRefresh } from './dev.js';
 import { startHaptics } from './haptics.js';
@@ -54,4 +55,5 @@ form.addEventListener('submit', async (event) => {
 
 startHaptics();
 startNightMode();
+startCapture();
 boot();

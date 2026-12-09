@@ -71,12 +71,17 @@
           <div id="app-dots" class="page-dots" hidden></div>
         </section>
 
-        <a class="glass claude-pill" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
-          <svg class="claude-glyph" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 3.5l1.9 5.6 5.6 1.9-5.6 1.9L11 18.5l-1.9-5.6L3.5 11l5.6-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
-          </svg>
-          <span>Ask Claude</span>
-        </a>
+        <div class="dock-actions">
+          <a class="glass claude-pill" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
+            <svg class="claude-glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 3.5l1.9 5.6 5.6 1.9-5.6 1.9L11 18.5l-1.9-5.6L3.5 11l5.6-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+            </svg>
+            <span>Ask Claude</span>
+          </a>
+          <button id="capture-open" type="button" class="glass capture-open" aria-haspopup="dialog" aria-controls="capture" aria-label="Add to today's note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
       </div>
       </div>
 
@@ -250,6 +255,26 @@
         </header>
         <div id="schedule" class="schedule" aria-live="polite"></div>
       </div>
+    </div>
+
+    <div id="capture" class="capture" role="dialog" aria-modal="true" aria-labelledby="capture-title" hidden>
+      <div class="sheet-scrim" data-close></div>
+      <form id="capture-form" class="glass capture-panel" autocomplete="off">
+        <header class="capture-head">
+          <h2 id="capture-title" class="capture-title">Add to today</h2>
+          <button type="button" class="sheet-close" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+        <textarea id="capture-text" class="capture-text" rows="2" maxlength="500" placeholder="A thought, a task, anything" enterkeyhint="done" aria-label="Text to add"></textarea>
+        <div class="capture-row">
+          <div class="capture-kind" role="radiogroup" aria-label="Add as">
+            <button type="button" role="radio" class="capture-kind-option" data-kind="note" aria-checked="true">Note</button>
+            <button type="button" role="radio" class="capture-kind-option" data-kind="task" aria-checked="false">Task</button>
+          </div>
+          <button type="submit" class="capture-save">Add</button>
+        </div>
+      </form>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

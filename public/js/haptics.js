@@ -24,6 +24,9 @@ const TAPPABLE = [
   '.shortcut',
   '.night-toggle',
   '.approval-btn',
+  '.capture-open',
+  '.capture-kind-option',
+  '.capture-save',
 ].join(',');
 
 const canVibrate = typeof navigator.vibrate === 'function';

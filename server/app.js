@@ -5,6 +5,7 @@ import { requireAuth, tokenLink, tokenLogin } from './auth.js';
 import { launchApp } from './lib/launcher.js';
 import { agentRouter } from './routes/agent.js';
 import { appsRouter } from './routes/apps.js';
+import { captureRouter } from './routes/capture.js';
 import { devRouter } from './routes/dev.js';
 import { macRouter } from './routes/mac.js';
 import { scheduleRouter } from './routes/schedule.js';
@@ -25,6 +26,7 @@ export function createApp({
   readAgentEvents = async () => ({ installed: false, events: [] }),
   readUsage = async () => null,
   approvals = null,
+  capture = null,
   mac = null,
   shortcuts = [],
   readHealth,
@@ -58,6 +60,7 @@ export function createApp({
   api.get('/session', (req, res) => res.json({ ok: true }));
   api.use('/apps', appsRouter({ apps, launch, appIcon }));
   api.use('/schedule', scheduleRouter({ readNote, now }));
+  if (capture) api.use('/capture', captureRouter({ capture }));
   api.use('/status', statusRouter({ readBattery, now }));
   api.use('/dev', devRouter({ readPullRequests, listDevServers, stopDevServer, clock }));
   api.use('/agent', agentRouter({ listSessions, readEvents: readAgentEvents, readUsage, launch, approvals, clock }));

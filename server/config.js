@@ -22,4 +22,7 @@ export const config = {
   agentEventsFile: path.resolve('.cache', 'agent', 'events.jsonl'),
   vaultPath: expandHome(process.env.VAULT_PATH || '~/Documents/Brain'),
   dailyFolder: process.env.DAILY_FOLDER || '01 Daily',
+  // Quick capture: new daily notes start from this template (inside the vault).
+  dailyTemplate: process.env.DAILY_TEMPLATE || '99 Templates/Daily.md',
+  captureHeading: process.env.CAPTURE_HEADING || '📝 Log',
 };

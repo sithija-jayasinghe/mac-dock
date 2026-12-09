@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-09
+
+### Added
+- Quick capture: a + button next to Ask Claude adds a note (`- text`) or a
+  task (`- [ ] text`) to the end of the Log section of today's daily note.
+  Nothing already in the note changes. A missing note is made from your daily
+  template.
+- `CAPTURE_HEADING` and `DAILY_TEMPLATE` settings.
+
 ## [1.8.0] - 2026-12-06
 
 ### Added

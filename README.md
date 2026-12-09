@@ -14,6 +14,7 @@ daily note, and a tray of Mac apps you can open with one tap.
   Mac Dock while it opens. Apps come only from an allowlist you control.
 - **Today.** An "Up next" card and a Today card with a progress ring, read from
   your Obsidian daily note. Tap Today to see every task, grouped by heading.
+- **Quick capture.** The + button adds a note or a task to today's note.
 - **Status bar.** The time, your Mac's battery and whether the Mac is reachable.
 - **Claude screen.** Swipe left from Home to see your Claude Code sessions:
   how much of your 5-hour and weekly usage is left, which session is waiting
@@ -112,13 +113,30 @@ Icons come from the apps themselves. Restart the server after editing.
 ## Your daily note
 
 mac-dock reads today's note, `<VAULT_PATH>/<DAILY_FOLDER>/YYYY-MM-DD.md`, using
-the Mac's local date. It only reads; it never changes your notes.
+the Mac's local date. The only change it ever makes is quick capture, below.
 
 - Tasks (`- [ ]` and `- [x]`) are grouped under their headings.
 - A time at the start of a line puts it on a timeline, for example
   `- 09:30 Standup`, `- [ ] 14:00-15:30 Design review` or `- 7:15pm Gym`.
 - The Up next card shows what is happening now, the next timed item, or the
   next open task.
+
+### Quick capture
+
+Tap **+** next to Ask Claude, type (or dictate) a line and tap **Add**. Choose
+**Note** to add `- your text` or **Task** to add `- [ ] your text`; it
+remembers your choice. The line goes at the end of the first section whose
+heading starts with `📝 Log` (set `CAPTURE_HEADING` to use another), and tasks
+show on the Today card straight away.
+
+- It only adds one new line. Nothing already in the note changes.
+- If today's note doesn't exist yet, it's made from your daily template
+  (`DAILY_TEMPLATE`, inside the vault), with `{{date}}`, `{{date:FORMAT}}`,
+  `{{time}}` and `{{title}}` filled in. Without a template, it starts a plain
+  note.
+- A line is at most 500 characters; line breaks become spaces.
+- If Obsidian saves the note at the same moment, mac-dock reads it again and
+  adds the line to the newest version.
 
 ## The Dev screen
 
@@ -268,7 +286,10 @@ mac-dock is meant for your own home network.
   manifest and the icons are public.
 - The iPhone sends only an app's `id`. The server looks it up in `apps.json`
   and runs `open -a <app>` without a shell, so it cannot run anything else.
-- The daily note is read-only, and the Dev screen only reads from GitHub.
+- The daily note is only read, except that quick capture adds one line to
+  today's note (or makes today's note). The phone sends only the text and
+  whether it's a task; the file name comes from the Mac's date. The Dev screen
+  only reads from GitHub.
 - The Mac screen runs a fixed set of commands (`osascript` for volume and the
   microphone, `pmset`, `caffeinate`, `memory_pressure`, `system_profiler`, and
   `shortcuts run` for names listed in `shortcuts.json`). The phone sends only which control and a checked

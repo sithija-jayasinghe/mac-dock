@@ -556,11 +556,111 @@ button { font: inherit; color: inherit; }
 .claude-pill:active { transform: scale(0.96); }
 .claude-pill:focus-visible { outline: 2px solid var(--claude); outline-offset: 3px; }
 
+.dock-actions { display: flex; gap: 10px; }
+.dock-actions .claude-pill { flex: 1; }
+
+.capture-open {
+  display: grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 1;
+  min-height: 56px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 220ms var(--spring);
+}
+.capture-open:active { transform: scale(0.92); }
+.capture-open svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
 .claude-glyph {
   width: 22px;
   height: 22px;
   fill: var(--claude);
 }
+
+/* ---------- Quick capture ---------- */
+
+/* At the top of the screen, so the keyboard never covers it. */
+.capture {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px);
+}
+
+.capture-panel {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  padding: 14px 16px 16px;
+  border-radius: var(--r-card);
+  background: var(--glass-strong);
+  animation: drop-in 320ms var(--ease-out) both;
+}
+
+.capture.is-closing .capture-panel { animation: drop-in 220ms ease-in reverse both; }
+.capture.is-closing .sheet-scrim { animation: fade 220ms ease reverse both; }
+@keyframes drop-in { from { transform: translateY(-24px); opacity: 0; } }
+
+.capture-head { display: flex; align-items: center; justify-content: space-between; }
+.capture-title { margin: 0; font: 600 20px var(--font-rounded); }
+
+.capture-text {
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.35);
+  color: var(--text);
+  /* 16px or more, or iOS zooms in on focus. */
+  font: 400 17px/1.35 var(--font);
+  resize: none;
+  outline: none;
+}
+.capture-text:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+.capture-row { display: flex; gap: 10px; }
+
+.capture-kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  padding: 3px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.capture-kind-option {
+  min-height: 42px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--muted);
+  font: 600 15px var(--font-rounded);
+  cursor: pointer;
+}
+.capture-kind-option[aria-checked="true"] { background: rgb(255 255 255 / 0.16); color: var(--text); }
+
+.capture-save {
+  min-width: 96px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font: 600 17px var(--font-rounded);
+  cursor: pointer;
+}
+.capture-save:disabled { opacity: 0.4; }
 
 /* ---------- Today sheet ---------- */
 
@@ -1454,6 +1554,9 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   .app-icon { width: var(--icon); height: var(--icon); font-size: 20px; }
   .app-label { font-size: 11px; }
   .claude-pill { flex: none; min-height: var(--row-bottom); font-size: 16px; }
+  .dock-actions { flex: none; }
+  .dock-actions .claude-pill { flex: 1; }
+  .capture-open { min-height: var(--row-bottom); }
 
   .dev { gap: 10px; }
   .dev-header { padding-top: 0; }

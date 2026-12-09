@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { config } from './config.js';
 import { createApp } from './app.js';
 import { createIconResolver } from './lib/appIcons.js';
@@ -10,6 +11,7 @@ import { installedShortcuts, loadShortcuts, runShortcut } from './lib/shortcuts.
 import { createHealth } from './lib/health.js';
 import { createApprovals } from './lib/approvals.js';
 import { readDailyNote } from './lib/dailyNote.js';
+import { createCapture } from './lib/capture.js';
 import { readPullRequests } from './lib/github.js';
 import { listDevServers, stopDevServer } from './lib/ports.js';
 import { dockUrls, signInUrl } from './lib/network.js';
@@ -42,6 +44,12 @@ const app = createApp({
   readAgentEvents: () => readEvents(config.agentEventsFile),
   readUsage: () => readUsage(),
   approvals: createApprovals(),
+  capture: createCapture({
+    vaultPath: config.vaultPath,
+    folder: config.dailyFolder,
+    templateFile: path.join(config.vaultPath, config.dailyTemplate),
+    heading: config.captureHeading,
+  }),
   mac,
   shortcuts,
   readHealth,

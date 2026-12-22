@@ -14,6 +14,7 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node --test \"test/**/*.test.js\"",
+    "demo": "node scripts/demo.js",
     "link": "node scripts/link.js",
     "service:install": "node scripts/service.js install",
     "service:uninstall": "node scripts/service.js uninstall",

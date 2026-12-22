@@ -1113,7 +1113,8 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 
 .agent .dev-group { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
 .agent .needs { flex: none; }
-.agent .agent-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* Only vertical scrolling stays inside a list, so a sideways swipe still changes screens. */
+.agent .agent-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
 
 .agent-usage { padding: 14px 6px 16px; }
 
@@ -1234,7 +1235,7 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   /* The whole command is here; a long one scrolls inside the box, never the page. */
   max-height: calc(3 * 1.35em + 16px);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
   padding: 8px 10px;
   border-radius: 10px;
   background: rgb(0 0 0 / 0.35);
@@ -1399,7 +1400,7 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   gap: 8px;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
 }
 
 .shortcut {

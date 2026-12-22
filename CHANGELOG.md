@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-22
+
+### Fixed
+- The Dev screen fits in landscape without scrolling: running servers sit beside
+  the title, and each pull request takes two lines. A long list scrolls inside
+  its own card.
+- A sideways swipe that starts on a list now changes screens.
+
 ## [1.10.0] - 2026-12-22
 
 ### Added

@@ -58,7 +58,13 @@ function row(pr) {
   if (pr.updatedAt) where.append(el('span', '', ago(pr.updatedAt)));
 
   const chips = el('span', 'pr-chips');
-  if (pr.checks) chips.append(chip(pr.checks, CHECKS[pr.checks]));
+  if (pr.checks) {
+    // Landscape hides the word "Checks" to leave room for the repo's name.
+    const [word, state] = CHECKS[pr.checks].split(' ');
+    const node = chip(pr.checks, '');
+    node.append(el('span', 'chip-word', word), el('span', 'chip-state', state));
+    chips.append(node);
+  }
   if (pr.review) chips.append(chip(pr.review, REVIEWS[pr.review]));
   if (pr.draft) chips.append(chip('draft', 'Draft'));
 

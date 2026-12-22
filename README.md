@@ -13,10 +13,10 @@ and it becomes a second screen for your day: your plan, your apps, your Claude
 Code sessions, your pull requests, and the Mac's own controls, one swipe apart.
 
 <p align="center">
-  <img src="docs/demo.gif" width="800" alt="A tour of mac-dock: adding a task to today's note, allowing a Claude Code request, pull requests, Mac volume, and night mode">
+  <img src="docs/demo.gif" width="520" alt="A tour of mac-dock: adding a task to today's note, allowing a Claude Code request, pull requests, Mac volume, and night mode">
 </p>
 <p align="center">
-  <img src="docs/portrait.png" width="800" alt="The Home, Claude, Dev and Mac screens in portrait">
+  <img src="docs/portrait.png" width="440" alt="The Home, Claude, Dev and Mac screens in portrait">
 </p>
 
 *Recorded from the built-in demo (`npm run demo`), which runs on made-up data.*

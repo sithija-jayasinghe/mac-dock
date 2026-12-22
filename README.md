@@ -12,7 +12,14 @@ you add to your iPhone home screen. Put the phone on a stand next to the Mac
 and it becomes a second screen for your day: your plan, your apps, your Claude
 Code sessions, your pull requests, and the Mac's own controls, one swipe apart.
 
-<!-- Screen recording of the four screens goes here. -->
+<p align="center">
+  <img src="docs/demo.gif" width="800" alt="A tour of mac-dock: adding a task to today's note, allowing a Claude Code request, pull requests, Mac volume, and night mode">
+</p>
+<p align="center">
+  <img src="docs/portrait.png" width="800" alt="The Home, Claude, Dev and Mac screens in portrait">
+</p>
+
+*Recorded from the built-in demo (`npm run demo`), which runs on made-up data.*
 
 ## What it does
 
@@ -97,6 +104,10 @@ cd mac-dock
 npm install
 npm start
 ```
+
+To look around first, run `npm run demo` instead and open the link it prints. It
+shows every screen with made-up data, and nothing in it reads or controls your
+Mac.
 
 The first start creates a random access token and saves it to `.env`. The
 terminal then prints the links to open on your iPhone.
@@ -366,7 +377,8 @@ is no framework and no build step.
 ```
 server/   Express app, routes and helpers
 public/   The web app (HTML, CSS, JS, icons, manifest)
-scripts/  npm run link, the background service and the Claude Code hooks
+scripts/  npm run link, the demo, the background service and the Claude Code hooks
+docs/     The images in this README
 test/     Tests and synthetic fixtures
 .github/  The test workflow
 ```

@@ -1,41 +1,83 @@
 # mac-dock
 
-Turn your iPhone into a control dock for your Mac.
+[![Tests](https://github.com/sithija-jayasinghe/mac-dock/actions/workflows/test.yml/badge.svg)](https://github.com/sithija-jayasinghe/mac-dock/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/sithija-jayasinghe/mac-dock)](https://github.com/sithija-jayasinghe/mac-dock/releases)
+![Node 22+](https://img.shields.io/badge/node-22%2B-339933)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**Turn your iPhone into a control dock for your Mac.**
 
 mac-dock is a small Node.js server that runs on your Mac and serves a web app
 you add to your iPhone home screen. Put the phone on a stand next to the Mac
-and it shows the time, your Mac's battery, today's plan from your Obsidian
-daily note, and a tray of Mac apps you can open with one tap.
+and it becomes a second screen for your day: your plan, your apps, your Claude
+Code sessions, your pull requests, and the Mac's own controls, one swipe apart.
 
-## Features
+<!-- Screen recording of the four screens goes here. -->
 
-- **App launcher.** A tray of Mac apps that swipes between pages, like the
-  home screen. Tapping an app opens it on the Mac; the icon bounces like the
-  Mac Dock while it opens. Apps come only from an allowlist you control.
-- **Today.** An "Up next" card and a Today card with a progress ring, read from
-  your Obsidian daily note. Tap Today to see every task, grouped by heading.
-- **Quick capture.** The + button adds a note or a task to today's note.
-- **Status bar.** The time, your Mac's battery and whether the Mac is reachable.
-- **Claude screen.** Swipe left from Home to see your Claude Code sessions:
-  how much of your 5-hour and weekly usage is left, which session is waiting
-  for your approval, which are working, and what finished recently. When
-  you're away from the Mac, allow or deny a session's request from the phone.
-  A button brings the Claude app forward on the Mac.
-- **Dev screen.** One more swipe shows your open pull requests and the ones
-  waiting on your review, with CI checks and review state, plus the dev
-  servers running on your Mac. Tap a pull request to open it on GitHub.
-- **Mac screen.** The last swipe: volume up, down and mute, a microphone
-  mute for calls, buttons that run your Apple Shortcuts, a health card (CPU,
-  memory, disk, battery and uptime), Keep awake, Lock and Sleep (Sleep asks for a second tap and warns you while Claude is working).
-- **Ask Claude.** A button that opens [claude.ai](https://claude.ai).
-- **Night mode.** From 21:00 to 07:00 the dock turns a dim red and keeps the
-  phone's screen on, for a phone on its charger by the bed. The moon button
-  next to the battery turns it on or off until the next 21:00 or 07:00.
-- **Home-screen app.** Runs full screen, in portrait or landscape (a StandBy
-  style layout for a phone on its side). Dark, with large tap targets, a
-  background glow that follows the time of day, and a haptic tick on taps.
-- **Private by default.** Every API call needs your access token.
-- **Always on.** Optionally runs in the background, starting when you log in.
+## What it does
+
+**Home.** The time, the Mac's battery and whether the Mac is reachable. An
+"Up next" card and a Today card with a progress ring, read from your Obsidian
+daily note; tap Today to see every task by heading. A tray of Mac apps that
+open with one tap (the icon bounces like the Mac Dock), from an allowlist you
+control. A **+** button adds a note or a task to today's note, and Ask Claude
+opens [claude.ai](https://claude.ai).
+
+**Claude.** Your Claude Code sessions: how much of your 5-hour and weekly
+usage is left, which session is waiting on you, which are working, and what
+finished recently. When you're away from the Mac, allow or deny a session's
+permission request from the phone.
+
+**Dev.** Your open pull requests and the ones waiting on your review, with CI
+checks and review state, plus the dev servers running on the Mac.
+
+**Mac.** Volume and mute, a microphone mute for calls, buttons that run your
+Apple Shortcuts, a health card (CPU, memory, disk, battery, uptime), Keep
+awake, Lock and Sleep. Sleep takes a second tap and warns you while Claude is
+working.
+
+**Everywhere.** Full screen in portrait or landscape (a StandBy-style layout
+for a phone on its side), dark, with big tap targets, a background glow that
+follows the time of day and a haptic tick on taps. From 21:00 to 07:00 night
+mode turns the dock a dim red and keeps the screen on, for a phone on its
+charger by the bed.
+
+## How it works
+
+```mermaid
+flowchart LR
+  phone["iPhone<br/>home-screen web app"] -- "HTTP on your Wi-Fi<br/>token cookie" --> server["Express server<br/>on the Mac"]
+  server --> apps["open -a<br/>(allowlisted apps)"]
+  server --> vault["Obsidian<br/>daily note"]
+  server --> gh["gh CLI<br/>pull requests"]
+  server --> claude["claude CLI<br/>sessions and usage"]
+  server --> mac["osascript, pmset,<br/>caffeinate, shortcuts"]
+  hooks["Claude Code hooks"] -- "events" --> server
+  hooks -- "approval requests<br/>(this Mac only)" --> server
+```
+
+A few choices that shape the code:
+
+- **No shell, ever.** Every Mac command runs through `execFile` or `spawn` with
+  fixed arguments. The phone sends an app's id, a checked number or on/off,
+  never a command or an app name.
+- **One token, kept out of sight.** A random token in `.env` guards every
+  `/api` call. The sign-in link sets an httpOnly, SameSite=Strict cookie and
+  then removes the token from the address bar. The page shell, manifest and
+  icons stay public, so iOS can install the app.
+- **Testable without a Mac.** `createApp()` takes every function that touches
+  the Mac (launching apps, reading the battery, running `claude`, `gh` or
+  `osascript`) as an argument, so the tests run against fakes with Node's
+  built-in test runner.
+- **Fails safe.** Phone approvals only answer a request the phone can show in
+  full, only while you're away from the Mac, and hand it back to the terminal
+  on any error, timeout or touch of the keyboard. Quick capture only ever adds
+  one line to today's note.
+- **Background service.** A per-user LaunchAgent starts it at login and
+  restarts it after a crash. macOS gives background services different
+  permissions, so the Mac commands were checked from inside one.
+- **Small.** Plain HTML, CSS and JavaScript modules with no framework and no
+  build step, and one runtime dependency (Express).
 
 ## Requirements
 
@@ -312,6 +354,9 @@ npm run dev   # restarts when files change
 npm test      # runs the tests (node:test)
 ```
 
+GitHub Actions runs the tests on macOS for every push to `main` and every
+pull request.
+
 Stop the background service first (`npm run service:uninstall`), or set a
 different `PORT`, since both use the same port.
 
@@ -321,8 +366,9 @@ is no framework and no build step.
 ```
 server/   Express app, routes and helpers
 public/   The web app (HTML, CSS, JS, icons, manifest)
-scripts/  npm run link and the background service
+scripts/  npm run link, the background service and the Claude Code hooks
 test/     Tests and synthetic fixtures
+.github/  The test workflow
 ```
 
 ## License

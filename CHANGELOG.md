@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-22
+
+### Added
+- Demo mode: `npm run demo` shows every screen with made-up data. Nothing in it
+  reads or controls the Mac, and only the computer it runs on can open it.
+- A demo recording and screenshots in the README, a "How it works" section,
+  and tests on GitHub Actions for every push and pull request.
+
 ## [1.9.0] - 2026-12-09
 
 ### Added

@@ -216,14 +216,23 @@ npm run agent:install
 
 This backs up `~/.claude/settings.json`, then adds small background hooks that
 note when a session asks for approval, when a tool runs and when a task
-finishes, plus the approve hook described below. Your other hooks stay as they
-are, and running it again changes nothing. The background hooks write to
+finishes. They don't change how Claude Code asks for permission. Your other
+hooks stay as they are, and running it again changes nothing. The hooks write to
 `.cache/agent/events.jsonl` and keep only the event name, session id, project
 folder name and tool name, never your prompts, tool inputs or Claude's
-messages. `npm run agent:uninstall` removes them all again. Run
-`npm run agent:install` again after updating mac-dock to add new hooks.
+messages. `npm run agent:uninstall` removes them all again. After updating
+mac-dock, run the install again to add new hooks.
 
 ### Approving from the phone
+
+This part is optional. To answer Claude's permission requests from the phone,
+install the hooks with:
+
+```sh
+npm run agent:install -- --approvals
+```
+
+Running `npm run agent:install` without the flag turns it off again.
 
 When a session asks for permission and you haven't touched the Mac's keyboard
 or mouse for 30 seconds, the request waits for the phone instead of the

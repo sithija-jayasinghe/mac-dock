@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-23
+
+### Changed
+- Phone approvals are opt-in. `npm run agent:install` now only fills the Claude
+  screen and leaves Claude Code's permission prompts as they are. Add Allow and
+  Deny on the phone with `npm run agent:install -- --approvals`.
+- If you already use phone approvals, include `-- --approvals` when you run the
+  install again; without it they are turned off.
+
 ## [1.10.1] - 2026-12-22
 
 ### Fixed

@@ -1261,6 +1261,7 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
 .approval-btn:active { transform: scale(0.97); }
 .approval-btn.is-deny { color: var(--danger); }
 .approval-btn.is-allow { background: rgb(48 209 88 / 0.2); color: var(--ok); }
+.approval-btn.is-allow.is-settling { opacity: 0.45; }
 .approval-btn.is-allow.is-armed { background: var(--ok); color: #000; }
 
 .approval-note { font-size: 12px; color: var(--muted); text-align: center; }

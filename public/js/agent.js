@@ -76,6 +76,12 @@ const ARM_MS = 4_000;
 let armed = null; // { id, timer }
 let answering = false;
 
+// A new request can take the place of the one just answered, right under a finger
+// that is still tapping. Its Allow does nothing until this long has passed without
+// a tap, so taps meant for the last request can't allow the next one.
+const SETTLE_MS = 1_000;
+const settled = new Map(); // approval id -> when its Allow starts working
+
 function disarm() {
   if (armed) clearTimeout(armed.timer);
   armed = null;
@@ -92,7 +98,7 @@ async function answer(id, decision) {
     toast(err.status === 410 ? 'Already answered or back on the Mac' : "Couldn't reach the Mac");
   } finally {
     answering = false;
-    renderAgent().catch(() => {});
+    renderAgent({ force: true }).catch(() => {});
   }
 }
 
@@ -108,7 +114,20 @@ function approvalBlock(approval, now) {
   allow.classList.toggle('is-armed', isArmed);
   if (isArmed) allow.textContent = 'Tap again to allow';
   deny.addEventListener('click', () => answer(approval.id, 'deny'));
+  if (!settled.has(approval.id)) settled.set(approval.id, now + SETTLE_MS);
+  let settling;
+  const settle = () => {
+    clearTimeout(settling);
+    const wait = settled.get(approval.id) - Date.now();
+    allow.classList.toggle('is-settling', wait > 0);
+    if (wait > 0) settling = setTimeout(settle, wait);
+  };
+  settle();
   allow.addEventListener('click', () => {
+    if (Date.now() < settled.get(approval.id)) {
+      settled.set(approval.id, Date.now() + SETTLE_MS);
+      return settle();
+    }
     if (armed?.id === approval.id) return answer(approval.id, 'allow');
     disarm();
     armed = {
@@ -175,7 +194,7 @@ function empty(text) {
   return el('li', 'dev-empty', text);
 }
 
-export async function renderAgent() {
+export async function renderAgent({ force = false } = {}) {
   let data;
   try {
     data = await api('/agent');
@@ -194,11 +213,15 @@ export async function renderAgent() {
 
   needs.section.hidden = data.needsYou.length === 0;
   needs.count.textContent = data.needsYou.length > 1 ? String(data.needsYou.length) : '';
-  // Don't redraw under a finger mid-tap or while an answer is on its way.
-  if (!answering && !needs.list.matches(':active')) {
+  // Don't redraw under a finger mid-tap or while an answer is on its way. Once it's
+  // answered, always redraw: an old card left on screen invites more taps.
+  if (!answering && (force || !needs.list.matches(':active'))) {
     needs.list.replaceChildren(...data.needsYou.map((n) => needsRow(n, now)));
   }
   if (armed && !data.needsYou.some((n) => n.approval?.id === armed.id)) disarm();
+  for (const id of settled.keys()) {
+    if (!data.needsYou.some((n) => n.approval?.id === id)) settled.delete(id);
+  }
 
   if (!data.sessions) {
     sessions.count.textContent = '';

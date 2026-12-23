@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createApp } from '../server/app.js';
 import { agentState, parseEvents, toEvent } from '../server/lib/agentEvents.js';
 import { findClaude, parseResetTime, parseSessions, parseUsage, projectOf } from '../server/lib/claude.js';
@@ -256,11 +260,51 @@ test('/api/agent/open launches only the Claude app', async (t) => {
   assert.deepEqual(launched, ['Claude']);
 });
 
-test('addHooks adds one blocking approve hook on PermissionRequest', () => {
+const approveHooks = (settings) =>
+  Object.values(settings.hooks ?? {}).flat().flatMap((g) => g.hooks).filter((h) => h.command.endsWith(' approve'));
+
+test('addHooks leaves Claude Code asking as usual unless approvals are asked for', () => {
   const next = addHooks({}, CMD);
+  assert.deepEqual(approveHooks(next), []);
+  assert.ok(Object.values(next.hooks).flat().flatMap((g) => g.hooks).every((h) => h.async === true));
+});
+
+test('addHooks with approvals adds one blocking approve hook on PermissionRequest', () => {
+  const next = addHooks({}, CMD, { approvals: true });
   const approve = next.hooks.PermissionRequest.flatMap((g) => g.hooks).filter((h) => h.command === `${CMD} approve`);
   assert.equal(approve.length, 1);
   assert.equal(approve[0].async, undefined);
   assert.ok(approve[0].timeout > 300);
-  assert.equal(Object.values(next.hooks).flat().flatMap((g) => g.hooks).filter((h) => h.command.endsWith(' approve')).length, 1);
+  assert.equal(approveHooks(next).length, 1);
+});
+
+test('approvals can be switched on and off, and uninstalled, without touching other hooks', () => {
+  const settings = { hooks: { PermissionRequest: [{ hooks: [OTHER] }] } };
+  const off = addHooks(settings, CMD);
+  const on = addHooks(off, CMD, { approvals: true });
+  assert.deepEqual(addHooks(on, CMD, { approvals: true }), on);
+  assert.deepEqual(addHooks(on, CMD), off);
+  assert.deepEqual(removeHooks(on), settings);
+});
+
+test('agent-hooks.js reads the --approvals flag and refuses anything else', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-dock-hooks-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'settings.json');
+  const run = (...args) =>
+    spawnSync(process.execPath, ['scripts/agent-hooks.js', ...args], { env: { ...process.env, CLAUDE_SETTINGS: file }, encoding: 'utf8' });
+  const saved = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+
+  assert.equal(run('install', '--aprovals').status, 1);
+  assert.equal(run('uninstall', '--approvals').status, 1);
+  assert.equal(fs.existsSync(file), false);
+
+  assert.match(run('install').stdout, /Phone approvals: off/);
+  assert.equal(approveHooks(saved()).length, 0);
+  assert.match(run('install', '--approvals').stdout, /Phone approvals: on/);
+  assert.equal(approveHooks(saved()).length, 1);
+  assert.match(run('install').stdout, /Phone approvals: off/);
+  assert.equal(approveHooks(saved()).length, 0);
+  assert.equal(run('uninstall').status, 0);
+  assert.deepEqual(saved(), {});
 });

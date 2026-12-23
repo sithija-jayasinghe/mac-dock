@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-23
+
+### Fixed
+- Repeated taps on an answered permission request could allow the next one. An
+  answered request now leaves the screen at once, and Allow on a new request
+  only works after a second without taps.
+
 ## [1.11.0] - 2026-12-23
 
 ### Changed
